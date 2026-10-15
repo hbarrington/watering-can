@@ -204,6 +204,7 @@ static esp_err_t temperature_get_handler(httpd_req_t *req)
     if (err == ESP_OK) {
         cJSON_AddBoolToObject(root, "available", true);
         cJSON_AddNumberToObject(root, "temperature_c", reading.temperature_c);
+        cJSON_AddNumberToObject(root, "temperature_f", reading.temperature_c * 9.0 / 5.0 + 32.0);
         cJSON_AddNumberToObject(root, "humidity_pct", reading.humidity_pct);
     } else {
         // Still a 200 -- a sensor that didn't answer this time isn't a
