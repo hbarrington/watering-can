@@ -42,4 +42,39 @@ menu "Watering Can Pot Module Configuration"
             this same sensor, landing comfortably between the two bounds
             here.
 
+    menu "Pot API"
+
+        config WC_POT_HTTP_PORT
+            int "HTTP API port"
+            range 1 65535
+            default 80
+            help
+                Port for the read-only status API (see components/pot_api).
+                No authentication -- same LAN-trust model as the light
+                controller's web_api.
+
+    endmenu
+
+    menu "mDNS"
+
+        config WC_MDNS_HOSTNAME
+            string "mDNS hostname (and DHCP client hostname)"
+            default "pot"
+            help
+                Same mechanism as the light controller's mDNS option (see
+                its help text for the DHCP-hostname side-effect). Each of
+                the 4 pot modules needs a UNIQUE value here -- e.g. pot-1 /
+                pot-2 / pot-3 / pot-4 -- set via `idf.py menuconfig` before
+                flashing that particular unit. There's no automatic
+                per-chip naming yet, so this has to be set by hand per
+                device, same as choosing which unit is plugged into the Pi
+                over USB right now.
+
+                CHANGE ME, but not here: don't put a real/unique value in
+                sdkconfig.defaults -- set it locally so it stays out of git
+                history, same reasoning as the light controller's version
+                of this option.
+
+    endmenu
+
 endmenu

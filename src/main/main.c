@@ -11,6 +11,8 @@
 #include "light_schedule.h"
 #include "light_state.h"
 #include "relay_controller.h"
+#include "mdns_setup.h"
+#include "protocol_examples_common.h"
 #include "web_api.h"
 #include "wifi_time.h"
 
@@ -54,6 +56,14 @@ void app_main(void)
     ESP_ERROR_CHECK(dht11_init(CONFIG_WC_DHT11_GPIO));
 
     ESP_ERROR_CHECK(wifi_time_init());
+
+    // Best-effort -- see mdns_setup.h on why a naming/discovery failure
+    // here shouldn't block the rest of app_main().
+    esp_err_t mdns_err = mdns_setup_start(get_example_netif());
+    if (mdns_err != ESP_OK) {
+        ESP_LOGW(TAG, "mdns_setup_start failed: %s (continuing without mDNS)", esp_err_to_name(mdns_err));
+    }
+
     ESP_ERROR_CHECK(web_api_start());
 
     {

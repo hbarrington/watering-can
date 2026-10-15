@@ -1,0 +1,4 @@
+idf_component_register(SRCS "pot_api.c"
+                       INCLUDE_DIRS "include"
+                       REQUIRES moisture_sensor
+                       PRIV_REQUIRES http_json esp_http_server esp_app_format esp_timer)

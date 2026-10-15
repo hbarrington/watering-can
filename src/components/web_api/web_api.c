@@ -15,6 +15,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "http_json.h"
 #include "sdkconfig.h"
 
 #include "light_schedule.h"
@@ -36,43 +37,6 @@ static bool current_schedule_on(void)
     time(&now);
     localtime_r(&now, &timeinfo);
     return light_schedule_is_on(&window, &timeinfo);
-}
-
-static esp_err_t send_json(httpd_req_t *req, cJSON *root)
-{
-    char *json = cJSON_PrintUnformatted(root);
-    cJSON_Delete(root);
-    if (!json) {
-        httpd_resp_send_500(req);
-        return ESP_FAIL;
-    }
-    httpd_resp_set_type(req, "application/json");
-    esp_err_t err = httpd_resp_sendstr(req, json);
-    free(json);
-    return err;
-}
-
-// Reads the whole request body into `buf` (NUL-terminated). Rejects bodies
-// that are missing or too large for `buf_len` rather than silently
-// truncating -- these handlers all expect small, complete JSON objects.
-static esp_err_t read_body(httpd_req_t *req, char *buf, size_t buf_len)
-{
-    if (req->content_len <= 0 || (size_t)req->content_len >= buf_len) {
-        return ESP_ERR_INVALID_SIZE;
-    }
-    int received = 0;
-    while (received < req->content_len) {
-        int ret = httpd_req_recv(req, buf + received, req->content_len - received);
-        if (ret <= 0) {
-            if (ret == HTTPD_SOCK_ERR_TIMEOUT) {
-                continue;
-            }
-            return ESP_FAIL;
-        }
-        received += ret;
-    }
-    buf[received] = '\0';
-    return ESP_OK;
 }
 
 static cJSON *schedule_to_json(const daily_window_t *window)
@@ -108,19 +72,19 @@ static esp_err_t status_get_handler(httpd_req_t *req)
     cJSON_AddStringToObject(root, "firmware_version", app_desc->version);
     cJSON_AddNumberToObject(root, "uptime_s", (double)(esp_timer_get_time() / 1000000));
 
-    return send_json(req, root);
+    return http_json_send(req, root);
 }
 
 static esp_err_t schedule_get_handler(httpd_req_t *req)
 {
     daily_window_t window = light_state_get_window();
-    return send_json(req, schedule_to_json(&window));
+    return http_json_send(req, schedule_to_json(&window));
 }
 
 static esp_err_t schedule_put_handler(httpd_req_t *req)
 {
     char buf[JSON_BODY_MAX_LEN];
-    if (read_body(req, buf, sizeof(buf)) != ESP_OK) {
+    if (http_json_read_body(req, buf, sizeof(buf)) != ESP_OK) {
         httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Body missing or too large");
         return ESP_FAIL;
     }
@@ -161,13 +125,13 @@ static esp_err_t schedule_put_handler(httpd_req_t *req)
         return ESP_FAIL;
     }
 
-    return send_json(req, schedule_to_json(&window));
+    return http_json_send(req, schedule_to_json(&window));
 }
 
 static esp_err_t lights_post_handler(httpd_req_t *req)
 {
     char buf[JSON_BODY_MAX_LEN];
-    if (read_body(req, buf, sizeof(buf)) != ESP_OK) {
+    if (http_json_read_body(req, buf, sizeof(buf)) != ESP_OK) {
         httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Body missing or too large");
         return ESP_FAIL;
     }
@@ -212,7 +176,7 @@ static esp_err_t temperature_get_handler(httpd_req_t *req)
         cJSON_AddBoolToObject(root, "available", false);
         cJSON_AddStringToObject(root, "reason", esp_err_to_name(err));
     }
-    return send_json(req, root);
+    return http_json_send(req, root);
 }
 
 static esp_err_t ota_post_handler(httpd_req_t *req)

@@ -89,6 +89,28 @@ menu "Watering Can Configuration"
 
     endmenu
 
+    menu "mDNS"
+
+        config WC_MDNS_HOSTNAME
+            string "mDNS hostname (and DHCP client hostname)"
+            default "light-controller"
+            help
+                Resolvable on your LAN as "<this>.local" via mDNS (Bonjour/
+                Avahi -- works from most phones/laptops/Macs/Linux boxes
+                with zero extra setup), and also sent as this device's
+                DHCP client hostname, so any DNS/search-domain setup your
+                router or DNS server already does with DHCP hostnames
+                picks it up too.
+
+                CHANGE ME, but not here: sdkconfig is gitignored
+                specifically so personal/network details like a real
+                hostname never land in git history, the same reason WiFi
+                credentials are handled that way (see CONFIG_EXAMPLE_WIFI_*
+                above). Set your real value with `idf.py menuconfig`
+                locally -- don't put it in sdkconfig.defaults.
+
+    endmenu
+
     menu "Web API"
 
         config WC_HTTP_PORT

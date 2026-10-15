@@ -13,6 +13,13 @@
  * hardware in air (dry) and fully submerged in water (wet) -- see
  * Kconfig.projbuild. DS18B20 (soil temp) and the DFRobot pH sensor
  * aren't wired up yet -- pH not purchased yet.
+ *
+ * Phase 4 (this change, unflashed): a minimal read-only HTTP API
+ * (GET /status -- components/pot_api) exposing the real moisture
+ * reading plus stubbed soil_temperature/ph until those sensors have
+ * drivers, and an mDNS responder (components/mdns_setup) so this
+ * module is reachable as <CONFIG_WC_MDNS_HOSTNAME>.local instead of
+ * having to look up its DHCP-assigned IP.
  */
 #include <stdio.h>
 #include "esp_log.h"
@@ -22,7 +29,10 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "eth_bringup.h"
+#include "mdns_setup.h"
 #include "moisture_sensor.h"
+#include "pot_api.h"
+#include "protocol_examples_common.h"
 
 static const char *TAG = "pot-bringup";
 
@@ -55,6 +65,18 @@ void app_main(void)
         ESP_LOGE(TAG, "eth_bringup_init failed: %s", esp_err_to_name(err));
     } else {
         ESP_LOGI(TAG, "ethernet connected");
+
+        // Best-effort -- see mdns_setup.h on why a naming/discovery
+        // failure here shouldn't block the rest of app_main().
+        esp_err_t mdns_err = mdns_setup_start(get_example_netif());
+        if (mdns_err != ESP_OK) {
+            ESP_LOGW(TAG, "mdns_setup_start failed: %s (continuing without mDNS)", esp_err_to_name(mdns_err));
+        }
+
+        esp_err_t api_err = pot_api_start();
+        if (api_err != ESP_OK) {
+            ESP_LOGE(TAG, "pot_api_start failed: %s", esp_err_to_name(api_err));
+        }
     }
 
     int count = 0;

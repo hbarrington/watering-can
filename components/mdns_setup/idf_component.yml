@@ -1,0 +1,10 @@
+dependencies:
+  # The mDNS component moved out of ESP-IDF core into this separately
+  # versioned, separately fetched package in IDF v5.0+ (see
+  # vendor/esp-idf-v5.5/docs/en/api-reference/protocols/mdns.rst). First
+  # build after adding this will need the Pi to reach the component
+  # registry (component manager -> components.espressif.com) over the
+  # internet to fetch it -- unconfirmed whether that machine has general
+  # internet access (it's only ever been reached *from* here over the LAN
+  # so far), so this may need checking/fixing on the first build.
+  espressif/mdns: "^1"
