@@ -6,6 +6,7 @@
 #include <time.h>
 
 #include "cJSON.h"
+#include "dht11.h"
 #include "esp_app_desc.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
@@ -196,12 +197,20 @@ static esp_err_t resume_post_handler(httpd_req_t *req)
 
 static esp_err_t temperature_get_handler(httpd_req_t *req)
 {
-    // Stub -- the DHT11 ambient temp sensor is owned but not wired into
-    // firmware yet. Deliberately a 200 with available:false rather than an
-    // HTTP error: "not implemented yet" isn't really a client error.
+    dht11_reading_t reading;
+    esp_err_t err = dht11_read(&reading);
+
     cJSON *root = cJSON_CreateObject();
-    cJSON_AddBoolToObject(root, "available", false);
-    cJSON_AddStringToObject(root, "reason", "DHT11 driver not wired up yet");
+    if (err == ESP_OK) {
+        cJSON_AddBoolToObject(root, "available", true);
+        cJSON_AddNumberToObject(root, "temperature_c", reading.temperature_c);
+        cJSON_AddNumberToObject(root, "humidity_pct", reading.humidity_pct);
+    } else {
+        // Still a 200 -- a sensor that didn't answer this time isn't a
+        // client error, and the caller can just try again.
+        cJSON_AddBoolToObject(root, "available", false);
+        cJSON_AddStringToObject(root, "reason", esp_err_to_name(err));
+    }
     return send_json(req, root);
 }
 

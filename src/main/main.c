@@ -7,6 +7,7 @@
 #include "freertos/task.h"
 #include "sdkconfig.h"
 
+#include "dht11.h"
 #include "light_schedule.h"
 #include "light_state.h"
 #include "relay_controller.h"
@@ -48,6 +49,9 @@ void app_main(void)
         CONFIG_WC_LIGHT_RELAY4_GPIO,
     };
     relay_controller_init(relay_gpios, CONFIG_WC_NUM_LIGHT_RELAYS, CONFIG_WC_RELAY_ACTIVE_LOW);
+
+    // No network dependency, same reasoning as light_state_init() above.
+    ESP_ERROR_CHECK(dht11_init(CONFIG_WC_DHT11_GPIO));
 
     ESP_ERROR_CHECK(wifi_time_init());
     ESP_ERROR_CHECK(web_api_start());

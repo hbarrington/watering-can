@@ -10,7 +10,8 @@
 //   POST /lights        -- {"on": true|false}; forces lights to that state until the
 //                          next scheduled transition, then auto-clears
 //   POST /resume         -- clears an active override immediately
-//   GET  /temperature    -- stub; DHT11 driver isn't wired up yet
+//   GET  /temperature    -- {"available": true, "temperature_c":, "humidity_pct":}, or
+//                          {"available": false, "reason":} if the DHT11 didn't answer
 //   POST /ota            -- raw firmware image in the body; writes it to the next OTA
 //                          partition and reboots into it on success
 //

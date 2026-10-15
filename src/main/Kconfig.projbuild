@@ -74,6 +74,21 @@ menu "Watering Can Configuration"
 
     endmenu
 
+    menu "Ambient Temperature (DHT11)"
+
+        config WC_DHT11_GPIO
+            int "DHT11 data pin GPIO"
+            default 4
+            help
+                Single-wire data line. Needs a 4.7-10k pull-up to 3.3V --
+                either the breakout board's built-in one, or an external
+                resistor if wiring a bare 4-pin DHT11. See the wiring
+                diagram in the project chat/docs. Power the sensor from
+                3.3V, not 5V -- the pulled-up idle data line would
+                otherwise sit at ~5V on a GPIO that only tolerates 3.3V.
+
+    endmenu
+
     menu "Web API"
 
         config WC_HTTP_PORT
