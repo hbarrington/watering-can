@@ -42,6 +42,22 @@ menu "Watering Can Pot Module Configuration"
             this same sensor, landing comfortably between the two bounds
             here.
 
+    config WC_POT_DS18B20_GPIO
+        int "DS18B20 (soil temperature) data pin GPIO"
+        range 0 54
+        default 20
+        help
+            Single-wire (1-Wire) data line. The DROK probe (see
+            hardware_bom.md) ships loose 4.7k pull-up resistors -- wire
+            one between this pin and 3.3V, it's not built into the probe.
+
+            Confirmed correct on hardware: CRC-validated readings matched
+            an independent thermometer. Current wiring is breadboard-only
+            and intermittently loses the 1-Wire presence pulse (loose
+            contacts, not a firmware issue, best guess) -- move to a
+            soldered/crimped connection before trusting this probe
+            unattended. See the README's Learnings/TODOs.
+
     menu "Pot API"
 
         config WC_POT_HTTP_PORT

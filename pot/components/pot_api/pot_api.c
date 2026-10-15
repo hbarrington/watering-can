@@ -1,6 +1,7 @@
 #include "pot_api.h"
 
 #include "cJSON.h"
+#include "ds18b20.h"
 #include "esp_app_desc.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
@@ -30,16 +31,24 @@ static cJSON *moisture_to_json(void)
     return obj;
 }
 
-// DS18B20 root-zone temperature probe -- owned, not yet wired up (see
-// README roadmap / hardware_bom.md). Once it has a driver (mirroring
-// dht11's {available, value} shape), replace this whole function body
-// with a real ds18b20_read() call -- the field names below are already
-// what that reading should produce.
+// DS18B20 root-zone temperature probe (components/ds18b20). Same
+// {available, value(s)} shape as the light controller's DHT11 handler.
 static cJSON *soil_temperature_to_json(void)
 {
+    ds18b20_reading_t reading;
+    esp_err_t err = ds18b20_read(&reading);
+
     cJSON *obj = cJSON_CreateObject();
-    cJSON_AddBoolToObject(obj, "available", false);
-    cJSON_AddStringToObject(obj, "reason", "DS18B20 not wired up yet");
+    if (err == ESP_OK) {
+        cJSON_AddBoolToObject(obj, "available", true);
+        cJSON_AddNumberToObject(obj, "temperature_c", reading.temperature_c);
+        cJSON_AddNumberToObject(obj, "temperature_f", reading.temperature_c * 9.0 / 5.0 + 32.0);
+    } else {
+        // Still a 200 -- a sensor that didn't answer this time isn't a
+        // client error, and the caller can just try again.
+        cJSON_AddBoolToObject(obj, "available", false);
+        cJSON_AddStringToObject(obj, "reason", esp_err_to_name(err));
+    }
     return obj;
 }
 

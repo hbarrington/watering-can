@@ -14,12 +14,21 @@
  * Kconfig.projbuild. DS18B20 (soil temp) and the DFRobot pH sensor
  * aren't wired up yet -- pH not purchased yet.
  *
- * Phase 4 (this change, unflashed): a minimal read-only HTTP API
+ * Phase 4 (hardware-pending): a minimal read-only HTTP API
  * (GET /status -- components/pot_api) exposing the real moisture
- * reading plus stubbed soil_temperature/ph until those sensors have
- * drivers, and an mDNS responder (components/mdns_setup) so this
- * module is reachable as <CONFIG_WC_MDNS_HOSTNAME>.local instead of
- * having to look up its DHCP-assigned IP.
+ * reading plus a stubbed ph until that sensor has a driver, and an
+ * mDNS responder (components/mdns_setup) so this module is reachable
+ * as <CONFIG_WC_MDNS_HOSTNAME>.local instead of having to look up its
+ * DHCP-assigned IP.
+ *
+ * Phase 5 (done, on a breadboard): DS18B20 root-zone temperature probe
+ * (components/ds18b20, 1-Wire) on CONFIG_WC_POT_DS18B20_GPIO --
+ * confirmed on hardware, readings cross-checked against an independent
+ * thermometer. Current breadboard wiring intermittently loses the
+ * 1-Wire presence pulse (ds18b20_read() returning ESP_ERR_NOT_FOUND) --
+ * a connection-quality issue, not a driver bug, per the README's
+ * Learnings -- worth a soldered/crimped connection before relying on
+ * this probe unattended.
  */
 #include <stdio.h>
 #include "esp_log.h"
@@ -28,6 +37,7 @@
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "ds18b20.h"
 #include "eth_bringup.h"
 #include "mdns_setup.h"
 #include "moisture_sensor.h"
@@ -58,6 +68,11 @@ void app_main(void)
     esp_err_t moisture_err = moisture_sensor_init();
     if (moisture_err != ESP_OK) {
         ESP_LOGE(TAG, "moisture_sensor_init failed: %s", esp_err_to_name(moisture_err));
+    }
+
+    esp_err_t ds18b20_err = ds18b20_init(CONFIG_WC_POT_DS18B20_GPIO);
+    if (ds18b20_err != ESP_OK) {
+        ESP_LOGE(TAG, "ds18b20_init failed: %s", esp_err_to_name(ds18b20_err));
     }
 
     esp_err_t err = eth_bringup_init();
@@ -95,6 +110,21 @@ void app_main(void)
         } else {
             ESP_LOGI(TAG, "alive (%d)", count);
         }
+
+        if (ds18b20_err == ESP_OK) {
+            // First call each second pays the ~750ms conversion time
+            // (ds18b20_read()'s own 2s cache means every other call here
+            // re-converts, not every single one) -- fine for this
+            // bring-up/validation loop, nothing else in pot/ is
+            // real-time-sensitive yet.
+            ds18b20_reading_t soil_reading;
+            if (ds18b20_read(&soil_reading) == ESP_OK) {
+                ESP_LOGI(TAG, "alive (%d) | soil temp: %.2f C", count, soil_reading.temperature_c);
+            } else {
+                ESP_LOGW(TAG, "alive (%d) | DS18B20 read failed", count);
+            }
+        }
+
         count++;
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
