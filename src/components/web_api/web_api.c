@@ -20,6 +20,7 @@
 
 #include "light_schedule.h"
 #include "light_state.h"
+#include "relay_controller.h"
 
 static const char *TAG = "web_api";
 
@@ -39,6 +40,21 @@ static bool current_schedule_on(void)
     return light_schedule_is_on(&window, &timeinfo);
 }
 
+// Drives the relays to `should_be_on` right now and records it as the
+// actual applied state. app_main()'s own loop does the same thing on its
+// own 30s cadence (see main.c) to pick up schedule transitions that happen
+// without any HTTP request -- calling it here too means a POST /lights or
+// /resume takes effect immediately instead of waiting for that loop's next
+// tick. Safe to call from both places: whichever runs second just
+// re-applies the same already-correct state.
+static void apply_resolved_light_state(bool should_be_on)
+{
+    for (int i = 0; i < CONFIG_WC_NUM_LIGHT_RELAYS; i++) {
+        relay_controller_set(i, should_be_on);
+    }
+    light_state_set_actual(should_be_on);
+}
+
 static cJSON *schedule_to_json(const daily_window_t *window)
 {
     cJSON *obj = cJSON_CreateObject();
@@ -46,6 +62,30 @@ static cJSON *schedule_to_json(const daily_window_t *window)
     cJSON_AddNumberToObject(obj, "on_minute", window->on_minute);
     cJSON_AddNumberToObject(obj, "off_hour", window->off_hour);
     cJSON_AddNumberToObject(obj, "off_minute", window->off_minute);
+    return obj;
+}
+
+// Same {available, value(s)} shape /temperature has always returned on its
+// own -- factored out so /status can embed it too (one poll instead of two
+// for anything that wants both light state and ambient conditions, e.g. a
+// Home Assistant RESTful Sensor).
+static cJSON *dht11_to_json(void)
+{
+    dht11_reading_t reading;
+    esp_err_t err = dht11_read(&reading);
+
+    cJSON *obj = cJSON_CreateObject();
+    if (err == ESP_OK) {
+        cJSON_AddBoolToObject(obj, "available", true);
+        cJSON_AddNumberToObject(obj, "temperature_c", reading.temperature_c);
+        cJSON_AddNumberToObject(obj, "temperature_f", reading.temperature_c * 9.0 / 5.0 + 32.0);
+        cJSON_AddNumberToObject(obj, "humidity_pct", reading.humidity_pct);
+    } else {
+        // Still a 200 -- a sensor that didn't answer this time isn't a
+        // client error, and the caller can just try again.
+        cJSON_AddBoolToObject(obj, "available", false);
+        cJSON_AddStringToObject(obj, "reason", esp_err_to_name(err));
+    }
     return obj;
 }
 
@@ -68,6 +108,7 @@ static esp_err_t status_get_handler(httpd_req_t *req)
     cJSON_AddBoolToObject(root, "schedule_says_on", status.schedule_says_on);
     cJSON_AddBoolToObject(root, "override_active", status.override_active);
     cJSON_AddItemToObject(root, "schedule", schedule_to_json(&status.window));
+    cJSON_AddItemToObject(root, "temperature", dht11_to_json());
     cJSON_AddStringToObject(root, "now", time_buf);
     cJSON_AddStringToObject(root, "firmware_version", app_desc->version);
     cJSON_AddNumberToObject(root, "uptime_s", (double)(esp_timer_get_time() / 1000000));
@@ -148,7 +189,9 @@ static esp_err_t lights_post_handler(httpd_req_t *req)
     bool desired_on = cJSON_IsTrue(item);
     cJSON_Delete(root);
 
-    light_state_set_override(desired_on, current_schedule_on());
+    bool schedule_on = current_schedule_on();
+    light_state_set_override(desired_on, schedule_on);
+    apply_resolved_light_state(light_state_resolve(schedule_on));
 
     return status_get_handler(req);
 }
@@ -156,27 +199,13 @@ static esp_err_t lights_post_handler(httpd_req_t *req)
 static esp_err_t resume_post_handler(httpd_req_t *req)
 {
     light_state_clear_override();
+    apply_resolved_light_state(light_state_resolve(current_schedule_on()));
     return status_get_handler(req);
 }
 
 static esp_err_t temperature_get_handler(httpd_req_t *req)
 {
-    dht11_reading_t reading;
-    esp_err_t err = dht11_read(&reading);
-
-    cJSON *root = cJSON_CreateObject();
-    if (err == ESP_OK) {
-        cJSON_AddBoolToObject(root, "available", true);
-        cJSON_AddNumberToObject(root, "temperature_c", reading.temperature_c);
-        cJSON_AddNumberToObject(root, "temperature_f", reading.temperature_c * 9.0 / 5.0 + 32.0);
-        cJSON_AddNumberToObject(root, "humidity_pct", reading.humidity_pct);
-    } else {
-        // Still a 200 -- a sensor that didn't answer this time isn't a
-        // client error, and the caller can just try again.
-        cJSON_AddBoolToObject(root, "available", false);
-        cJSON_AddStringToObject(root, "reason", esp_err_to_name(err));
-    }
-    return http_json_send(req, root);
+    return http_json_send(req, dht11_to_json());
 }
 
 static esp_err_t ota_post_handler(httpd_req_t *req)

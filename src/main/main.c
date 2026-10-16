@@ -90,6 +90,11 @@ void app_main(void)
         bool schedule_on = light_schedule_is_on(&light_window, &timeinfo);
         // Folds in any active manual override (POST /lights), which
         // auto-clears itself here once the schedule's own decision changes.
+        // web_api.c's /lights and /resume handlers call light_state_resolve()
+        // and apply it to the relays immediately too, so this poll is really
+        // just the periodic safety net that catches schedule transitions
+        // happening with no HTTP request involved -- it'll usually find
+        // should_be_on already matches lights_on and do nothing.
         bool should_be_on = light_state_resolve(schedule_on);
 
         if (should_be_on != lights_on || first_pass) {
