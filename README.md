@@ -77,7 +77,8 @@ Building this iteratively since only a couple of dev boards are wired up at a ti
 * validate one Unit PoE-P4 node end-to-end at the sensors stage before wiring up the other 3
 * pilot the recommended soil pH sensor on one tree before buying 4 more at ~$99 each (see `hardware_bom.md`)
 * add a voltage divider for the pH sensor's 0–4V output before wiring to the ESP32 ADC (max 3.3V input)
-* water pump relay + plumbing
+* water pump relay + plumbing -- pump kit bought (see `hardware_bom.md`); its included relay module(s) look like the same 5V-logic-threshold design that caused this session's grow-light relay saga (see Learnings), not confirmed 3.3V-safe -- run it through the same jumper/multimeter verification before trusting it, and fall back to a confirmed-3.3V module (e.g. DFRobot's Gravity DFR0473, which is also explicitly DC-rated -- see chat history) if it turns out marginal the same way
+* add a flyback diode across the water pump's DC terminals before wiring it to any relay -- standard protection against the motor's back-EMF arcing the relay contacts on switch-off; applies no matter which relay module ends up driving the pump
 * warming blanket relay + wiring
 * housing for esp32s and sensors?
   * electrical box?
