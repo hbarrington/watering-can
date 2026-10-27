@@ -20,12 +20,18 @@ menu "Watering Can Configuration"
 
         config WC_RELAY_ACTIVE_LOW
             bool "Relays are active-low"
-            default y
+            default n
             help
-                Confirmed on the LAFVIN dual-relay module: driving the pin
-                LOW energizes the relay (COM -> NO). Driving it HIGH (or
-                leaving it floating at boot) de-energizes it. See
-                samples/relay-demo's README "Learnings" section.
+                The old LAFVIN/Songle-style relay modules were active-low:
+                driving the pin LOW energized the relay (COM -> NO), HIGH
+                (or floating at boot) de-energized it -- see
+                samples/relay-demo's README "Learnings" section. Both the
+                dev and production grow-light boards have since moved to
+                the Adafruit Power Relay FeatherWing, which is active-HIGH
+                only (closed when pulled high, open when low/floating) --
+                see main README's own Learnings for the bug this caused
+                when a board's locally-flashed sdkconfig still carried the
+                old active-low value after the hardware swap.
 
         config WC_LIGHT_RELAY1_GPIO
             int "Relay 1 GPIO"
