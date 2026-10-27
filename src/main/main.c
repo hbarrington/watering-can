@@ -50,7 +50,11 @@ void app_main(void)
         CONFIG_WC_LIGHT_RELAY3_GPIO,
         CONFIG_WC_LIGHT_RELAY4_GPIO,
     };
-    relay_controller_init(relay_gpios, CONFIG_WC_NUM_LIGHT_RELAYS, CONFIG_WC_RELAY_ACTIVE_LOW);
+#ifdef CONFIG_WC_RELAY_ACTIVE_LOW
+    relay_controller_init(relay_gpios, CONFIG_WC_NUM_LIGHT_RELAYS, true);
+#else
+    relay_controller_init(relay_gpios, CONFIG_WC_NUM_LIGHT_RELAYS, false);
+#endif
 
     // No network dependency, same reasoning as light_state_init() above.
     ESP_ERROR_CHECK(dht11_init(CONFIG_WC_DHT11_GPIO));
