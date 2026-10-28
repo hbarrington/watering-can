@@ -93,4 +93,136 @@ menu "Watering Can Pot Module Configuration"
 
     endmenu
 
+    menu "Heat Mat Control"
+
+        config WC_POT_HEAT_RELAY_GPIO
+            int "Warming-pad relay control GPIO"
+            range 0 54
+            default 21
+            help
+                Hat2-Bus GPIO driving the pot's warming-pad relay. Not
+                yet wired/confirmed on hardware -- see hardware_bom.md's
+                Hat2-Bus pin table ("exact per-pin function TBD").
+                Verify with a multimeter/continuity test before trusting
+                the silkscreen, same as WC_POT_MOISTURE_ADC_GPIO and
+                WC_POT_DS18B20_GPIO's help text both warn about.
+
+        config WC_POT_HEAT_RELAY_ACTIVE_LOW
+            bool "Warming-pad relay is active-low"
+            default n
+            help
+                Default n (active-HIGH) on purpose: pick a 3.3V-native,
+                active-HIGH relay for this from the start (e.g. another
+                Adafruit Power Relay FeatherWing) rather than repeating
+                the main grow-light controller's whole
+                WC_RELAY_ACTIVE_LOW saga -- see the main README's
+                Learnings for the full story of what the old 5V-logic-
+                threshold relay modules did on a 3.3V GPIO.
+
+        config WC_POT_HEAT_SETPOINT_TENTHS_F
+            int "Target soil (root-zone) temperature, tenths of a degree F"
+            default 650
+            help
+                650 = 65.0F (~18.3C). This is a cold-protection FLOOR,
+                not an attempt to hit citrus's actual ~79F root-growth
+                optimum -- chasing that with resistive heat in an
+                outdoor pot would run the pad nonstop for little
+                benefit. 65F sits comfortably above the ~54F minimum
+                for citrus root elongation (and the 48-62F range where
+                unheated citrus roots were shown to make the whole plant
+                wilt) cited in UC ANR's "Soil Temperature and Citrus" --
+                enough margin that probe placement and the pad's own
+                cooldown lag won't let the root zone actually dip into
+                the danger range.
+
+        config WC_POT_HEAT_HYSTERESIS_TENTHS_F
+            int "Hysteresis half-band, tenths of a degree F"
+            default 50
+            help
+                50 = +/-5.0F around the setpoint (a 10F-wide deadband
+                total). Deliberately generous: this is a large,
+                insulated thermal mass with real lag between the pad
+                and the probe (see the main README Learnings this
+                component was designed against), so a narrow deadband
+                on a slow system just means the temperature keeps
+                drifting well past the threshold before the sensor
+                catches up -- a wide band absorbs that overshoot
+                instead of fighting it.
+
+        config WC_POT_HEAT_SAFETY_MAX_TENTHS_F
+            int "Hard safety ceiling, tenths of a degree F"
+            default 900
+            help
+                900 = 90.0F (~32.2C). Independent of the setpoint/
+                hysteresis logic above -- forces the relay off
+                immediately whenever the RAW (not filtered) reading
+                reaches this, regardless of mode. Left with real margin
+                below the ~99-105F range UC ANR cites for citrus root
+                heat damage, since the probe may read cooler than the
+                pad's actual contact temperature. This firmware check
+                is a safety NET, not a substitute for a real hardware
+                thermal fuse/cutoff wired in series with the pad.
+
+        config WC_POT_HEAT_FILTER_TIME_CONSTANT_S
+            int "EWMA filter time constant, seconds"
+            default 300
+            help
+                300 = 5 minutes. Smooths sensor noise and CRC-fail
+                retries out of the raw DS18B20 reading before it drives
+                any decision. Kept short relative to the pot's real
+                thermal time constant (hours, per the back-of-envelope
+                estimate in the README Learnings) so this filter removes
+                noise without itself adding meaningful control lag.
+
+        config WC_POT_HEAT_MIN_ON_TIME_S
+            int "Minimum heater on-time, seconds"
+            default 300
+            help
+                Won't turn the heater back off sooner than this after
+                turning it on, no matter what the sensor says -- pure
+                relay-chatter protection. 300 = 5 minutes, chosen from
+                this project's own relay-wear lessons, not from any
+                thermal reasoning.
+
+        config WC_POT_HEAT_MIN_OFF_TIME_S
+            int "Minimum heater off-time, seconds"
+            default 300
+            help
+                Same reasoning as WC_POT_HEAT_MIN_ON_TIME_S, applied to
+                the off side.
+
+        config WC_POT_HEAT_PREDICTIVE_LEAD_S
+            int "Predictive (trend-aware) lead time, seconds"
+            default 600
+            help
+                600 = 10 minutes. The controller extrapolates the
+                filtered reading forward by this much using its current
+                smoothed rate of change, and reacts to where the soil
+                temperature is HEADING rather than only where it already
+                is -- this is what actually compensates for the pad-to-
+                probe conduction lag (an old mechanical thermostat's
+                "anticipator" did roughly the same job). Set to 0 to
+                disable prediction and fall back to plain hysteresis on
+                the raw filtered value.
+
+        config WC_POT_HEAT_STUCK_TIMEOUT_S
+            int "Stuck-heater detection timeout, seconds"
+            default 7200
+            help
+                7200 = 2 hours. If the heater has been commanded ON this
+                long without the soil warming by at least
+                WC_POT_HEAT_STUCK_MIN_TREND_TENTHS_F, the controller
+                assumes the relay isn't actually responding (wiring,
+                polarity, a failed relay -- see the main README's
+                WC_RELAY_ACTIVE_LOW story) and latches the output off
+                until the next reboot rather than retrying forever.
+
+        config WC_POT_HEAT_STUCK_MIN_TREND_TENTHS_F
+            int "Minimum expected warming over the stuck-heater window, tenths of a degree F"
+            default 10
+            help
+                10 = 1.0F. See WC_POT_HEAT_STUCK_TIMEOUT_S.
+
+    endmenu
+
 endmenu

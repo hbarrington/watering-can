@@ -6,6 +6,12 @@
 //   GET /status -- {"moisture":{"available":,"percent":,"raw":,"millivolts":},
 //                   "soil_temperature":{"available":,"temperature_c":,"temperature_f":}
 //                     or {"available":false,"reason":...},
+//                   "heat":{"available":,"heater_on":,"mode":"idle"|"heating"|"safety_fault",
+//                           "fault_reason":"overtemp"|"stuck_heater" (omitted if none),
+//                           "soil_temp_filtered_c":,"soil_temp_filtered_f":,
+//                           "setpoint_c":,"setpoint_f":,"trend_c_per_min":}
+//                     or {"available":false,"reason":...} before the first reading
+//                     (see components/heat_control -- not yet wired on hardware),
 //                   "ph":{"available":false,"reason":...},
 //                   "firmware_version":, "uptime_s":}
 //

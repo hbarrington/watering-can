@@ -17,7 +17,7 @@ What's needed to get phases 1–4 (see README Roadmap) working on a single tree 
 | Capacitive soil moisture sensor (v2.0.0) | 1 | owned | Analog, 3.3–5.5V. The **capacitive** kind, not the cheap two-prong resistive probes — resistive probes corrode within months of continuous soil contact. Wired into `pot/` via one-shot ADC on GPIO19 (Hat2-Bus header, Kconfig-configurable); raw/mV logged over serial, not yet calibrated to a dry/wet %% scale. ~$2–8 each, usually cheaper in multi-packs. | [DIYables](https://diyables.io/products/capacitive-soil-moisture-sensor-module) |
 | Soil pH sensor — DFRobot Gravity Analog Spear Tip pH Kit (SEN0249) | 1 | pilot | See "Sensor recommendation" below. $99 — pilot on one tree before buying 3 more. | [DFRobot](https://www.dfrobot.com/product-1668.html) |
 | Small water pump (5V/12V submersible) | 1 | owned | For the automatic-watering phase. Kit's included relay module(s) look like 5V-logic-threshold boards, not confirmed 3.3V-safe -- see main README TODOs/Learnings before trusting them on the ESP32's GPIO. One of the 5 owned Adafruit Power Relay FeatherWings (see Relay bank row above) is earmarked to drive this instead if the kit's own relay doesn't check out -- its DC rating isn't explicitly published either, so verify against the pump's actual draw once it's picked. Needs a flyback diode across the pump's DC terminals regardless of which relay ends up driving it (motor back-EMF protection). | [Amazon](https://www.amazon.com/dp/B093V62VXD) |
-| 120V warming blanket / seedling heat mat | 1 | needed | For the root-warming phase. Same relay-switching pattern already proven for grow lights. | — |
+| 120V warming blanket / seedling heat mat | 1 | needed | For the root-warming phase. Same relay-switching pattern already proven for grow lights. Closed-loop control is now code-complete (`pot/components/heat_control`, see main README Learnings) and doesn't depend on a specific wattage -- typical propagation/seedling mats researched run roughly 20-100W, used only as a rough sanity check for the control constants' time scales, not a requirement. | — |
 
 ## Production BOM (4 trees + 1 light fixture)
 Quantities assume the full build-out described in the System Diagram: 1 main module in the ceiling fixture, 4 independent pot modules.
@@ -31,7 +31,7 @@ Quantities assume the full build-out described in the System Diagram: 1 main mod
 | Capacitive soil moisture sensor | 4 | One per pot. |
 | Soil pH sensor (DFRobot SEN0249 or equivalent) | 4 | Only buy the remaining 3 once the pilot unit proves out — see Sensor recommendation. |
 | Water pump + driver | 4 | One per pot, unless a shared-pump/per-pot-valve design is chosen instead (open question — plumbing not yet designed). |
-| 120V relay + warming blanket | 4 | One per pot. |
+| 120V relay + warming blanket | 4 | One per pot. Not yet bought -- pick a 3.3V-native, active-HIGH relay from the start (e.g. another Adafruit Power Relay FeatherWing) rather than repeating the grow-light controller's WC_RELAY_ACTIVE_LOW saga; `pot/`'s new `WC_POT_HEAT_RELAY_ACTIVE_LOW` Kconfig option already defaults to active-HIGH on that assumption. |
 | Waterproof enclosure | 4 | For the pot modules — they're living next to soil and a water source. |
 | Enclosure | 1 | For the main module, sized to fit in/near the ceiling light fixture. |
 
@@ -77,7 +77,7 @@ HY2.0-4P Grove port (available for I2C sensors):
 | GND | — |
 | 5V | — |
 
-Hat2-Bus 16-pin header (available for the moisture/pH ADC inputs, OneWire temp probe, and relay driver outputs — exact per-pin function TBD): GPIO 44, 43, 42, 41, 40, 39, 23, 22, 21, 20, 19, plus 5V/3.3V/GND rails.
+Hat2-Bus 16-pin header (available for the moisture/pH ADC inputs, OneWire temp probe, and relay driver outputs — exact per-pin function TBD): GPIO 44, 43, 42, 41, 40, 39, 23, 22, 21, 20, 19, plus 5V/3.3V/GND rails. GPIO21 is now tentatively claimed as the warming-pad relay's default (WC_POT_HEAT_RELAY_GPIO) -- still unconfirmed against the schematic like the rest of this list.
 
 USB-C ports: one is a Host port (peripherals), the other is the OTG/firmware-download port — **the one to connect to the Pi for flashing**. Confirmed by both sources above; not yet confirmed which physical port is which without checking the board's own silkscreen labels when it's in hand.
 

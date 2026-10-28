@@ -6,6 +6,7 @@
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "heat_control.h"
 #include "http_json.h"
 #include "moisture_sensor.h"
 #include "sdkconfig.h"
@@ -52,6 +53,59 @@ static cJSON *soil_temperature_to_json(void)
     return obj;
 }
 
+// Warming-pad relay controller (components/heat_control) -- not yet
+// wired/hardware-confirmed, see pot/main/Kconfig.projbuild's "Heat Mat
+// Control" menu and the main README Learnings this was designed
+// against.
+static const char *heat_mode_to_string(heat_control_mode_t mode)
+{
+    switch (mode) {
+        case HEAT_CONTROL_MODE_HEATING:
+            return "heating";
+        case HEAT_CONTROL_MODE_SAFETY_FAULT:
+            return "safety_fault";
+        case HEAT_CONTROL_MODE_IDLE:
+        default:
+            return "idle";
+    }
+}
+
+static const char *heat_fault_to_string(heat_control_fault_t fault)
+{
+    switch (fault) {
+        case HEAT_CONTROL_FAULT_OVERTEMP:
+            return "overtemp";
+        case HEAT_CONTROL_FAULT_STUCK_HEATER:
+            return "stuck_heater";
+        case HEAT_CONTROL_FAULT_NONE:
+        default:
+            return NULL;
+    }
+}
+
+static cJSON *heat_to_json(void)
+{
+    heat_control_status_t status = heat_control_get_status();
+    cJSON *obj = cJSON_CreateObject();
+    cJSON_AddBoolToObject(obj, "available", status.available);
+    if (!status.available) {
+        cJSON_AddStringToObject(obj, "reason", "no soil temperature reading yet");
+        return obj;
+    }
+    cJSON_AddBoolToObject(obj, "heater_on", status.heater_on);
+    cJSON_AddStringToObject(obj, "mode", heat_mode_to_string(status.mode));
+    const char *fault = heat_fault_to_string(status.fault_reason);
+    if (fault != NULL) {
+        cJSON_AddStringToObject(obj, "fault_reason", fault);
+    }
+    cJSON_AddNumberToObject(obj, "soil_temp_filtered_c", status.filtered_temp_c);
+    cJSON_AddNumberToObject(obj, "soil_temp_filtered_f", status.filtered_temp_c * 9.0 / 5.0 + 32.0);
+    cJSON_AddNumberToObject(obj, "setpoint_c", status.setpoint_c);
+    cJSON_AddNumberToObject(obj, "setpoint_f", status.setpoint_c * 9.0 / 5.0 + 32.0);
+    cJSON_AddNumberToObject(obj, "trend_c_per_min", status.trend_c_per_min);
+    return obj;
+}
+
 // DFRobot SEN0249 pH probe -- still pilot/not purchased (see
 // hardware_bom.md). Same swap-in shape as soil_temperature_to_json()
 // above once it exists -- remember the voltage divider (sensor outputs
@@ -71,6 +125,7 @@ static esp_err_t status_get_handler(httpd_req_t *req)
     cJSON *root = cJSON_CreateObject();
     cJSON_AddItemToObject(root, "moisture", moisture_to_json());
     cJSON_AddItemToObject(root, "soil_temperature", soil_temperature_to_json());
+    cJSON_AddItemToObject(root, "heat", heat_to_json());
     cJSON_AddItemToObject(root, "ph", ph_to_json());
     cJSON_AddStringToObject(root, "firmware_version", app_desc->version);
     cJSON_AddNumberToObject(root, "uptime_s", (double)(esp_timer_get_time() / 1000000));
