@@ -16,8 +16,8 @@ What's needed to get phases 1–4 (see README Roadmap) working on a single tree 
 | DS18B20 waterproof temperature probe (DROK) | 1 | owned | Root-zone/soil temperature, one per tree in production. Digital (OneWire), no calibration needed. Comes with 4.7kΩ pull-up resistors (required for the OneWire data line). | [Amazon](https://www.amazon.com/dp/B0FLDRS94H) |
 | Capacitive soil moisture sensor (v2.0.0) | 1 | owned | Analog, 3.3–5.5V. The **capacitive** kind, not the cheap two-prong resistive probes — resistive probes corrode within months of continuous soil contact. Wired into `pot/` via one-shot ADC on GPIO19 (Hat2-Bus header, Kconfig-configurable); raw/mV logged over serial, not yet calibrated to a dry/wet %% scale. ~$2–8 each, usually cheaper in multi-packs. | [DIYables](https://diyables.io/products/capacitive-soil-moisture-sensor-module) |
 | Soil pH sensor — DFRobot Gravity Analog Spear Tip pH Kit (SEN0249) | 1 | pilot | See "Sensor recommendation" below. $99 — pilot on one tree before buying 3 more. | [DFRobot](https://www.dfrobot.com/product-1668.html) |
-| Small water pump (5V/12V submersible) | 1 | owned | For the automatic-watering phase. Kit's included relay module(s) look like 5V-logic-threshold boards, not confirmed 3.3V-safe -- see main README TODOs/Learnings before trusting them on the ESP32's GPIO. One of the 5 owned Adafruit Power Relay FeatherWings (see Relay bank row above) is earmarked to drive this instead if the kit's own relay doesn't check out -- its DC rating isn't explicitly published either, so verify against the pump's actual draw once it's picked. Needs a flyback diode across the pump's DC terminals regardless of which relay ends up driving it (motor back-EMF protection). | [Amazon](https://www.amazon.com/dp/B093V62VXD) |
-| 120V warming blanket / seedling heat mat | 1 | needed | For the root-warming phase. Same relay-switching pattern already proven for grow lights. Closed-loop control is now code-complete (`pot/components/heat_control`, see main README Learnings) and doesn't depend on a specific wattage -- typical propagation/seedling mats researched run roughly 20-100W, used only as a rough sanity check for the control constants' time scales, not a requirement. | — |
+| Automatic irrigation DIY kit (ALMOCN) | 1 | owned | **Replaces** the earlier single-pump kit (B093V62VXD, returned). Kit includes 4x capacitive soil moisture sensors, 4x 1-channel 5V relay modules, 4x small DC water pumps, and 4x 1m vinyl tubing -- only the pumps + relay modules are in use here (the project's own DIYables capacitive sensor and DS18B20 already cover moisture/temp per pot). The bundled 1-channel 5V relay modules are the same generic opto-isolated design DIYables/SunFounder/HiLetgo sell for ESP32/ESP8266: IN pin accepts 3.3-5V at ~5mA, relay coil draws its own power from a separate 5V DC+/DC- terminal, not the IN pin -- so the M5Stack Unit PoE-P4's 3.3V GPIO should trigger it directly, same as GPIO21 drives the Adafruit FeatherWing for the heat mat. Still need to confirm each module's H/L trigger jumper position (many of these ship active-LOW by default) and wire `relay_controller`'s active_low flag to match -- same lesson as the WC_RELAY_ACTIVE_LOW saga. See `docs/wiring/pot-controller-wiring.svg` for the planned GPIO22 wiring (not yet a Kconfig option). Still needs a flyback diode across each pump's DC terminals (motor back-EMF protection) regardless. | [Amazon](https://www.amazon.com/ALMOCN-Automatic-Irrigation-Capacitive-Detection/dp/B09BMVS366) |
+| 120V warming blanket / seedling heat mat | 1 | **owned** | Already installed on the pot -- currently wired straight to mains with **no thermostat and no cutoff**, always on, until the relay gets wired up (see TODOs). Amazon's own listing wasn't fetchable (robots-blocked), but every other 48x20in mat found at this exact size (Hydrofarm, iPower, Seedfactor, growershouse, simplyhydro) specs out identically: 107W / 0.9A / 120V, UL/ETL listed, no built-in thermostat, rated for a 10-20F rise above ambient in the typical thin-tray use case. This pot's thermal mass is considerably larger than a 1020 tray, so expect a smaller realized rise -- see main README Learnings for the updated thermal estimate using this real wattage. Closed-loop control is code-complete (`pot/components/heat_control`) but not yet wired. | [Amazon](https://www.amazon.com/dp/B0DN1R7RT3) |
 
 ## Production BOM (4 trees + 1 light fixture)
 Quantities assume the full build-out described in the System Diagram: 1 main module in the ceiling fixture, 4 independent pot modules.
@@ -30,8 +30,8 @@ Quantities assume the full build-out described in the System Diagram: 1 main mod
 | DS18B20 waterproof probe | 4 | One per pot, root-zone temperature. |
 | Capacitive soil moisture sensor | 4 | One per pot. |
 | Soil pH sensor (DFRobot SEN0249 or equivalent) | 4 | Only buy the remaining 3 once the pilot unit proves out — see Sensor recommendation. |
-| Water pump + driver | 4 | One per pot, unless a shared-pump/per-pot-valve design is chosen instead (open question — plumbing not yet designed). |
-| 120V relay + warming blanket | 4 | One per pot. Not yet bought -- pick a 3.3V-native, active-HIGH relay from the start (e.g. another Adafruit Power Relay FeatherWing) rather than repeating the grow-light controller's WC_RELAY_ACTIVE_LOW saga; `pot/`'s new `WC_POT_HEAT_RELAY_ACTIVE_LOW` Kconfig option already defaults to active-HIGH on that assumption. |
+| Water pump + relay driver | 4 | One per pot, unless a shared-pump/per-pot-valve design is chosen instead (open question -- plumbing not yet designed). **Decided**: the ALMOCN kit's bundled pump + 1-channel 5V relay module per pump (see Dev BOM row) -- 1 of 4 on hand from the kit purchased, need 3 more kits or pumps/relays sourced separately for the remaining pots. |
+| 120V relay + warming blanket | 4 | One per pot. **Decided**: Adafruit Power Relay FeatherWing (same part as the grow-light relay bank) -- still need 4 more units unless some of the reserve from the original 5-unit purchase ends up covering this; `pot/`'s `WC_POT_HEAT_RELAY_ACTIVE_LOW` Kconfig option already defaults to active-HIGH to match it, so this doesn't repeat the grow-light controller's WC_RELAY_ACTIVE_LOW saga. |
 | Waterproof enclosure | 4 | For the pot modules — they're living next to soil and a water source. |
 | Enclosure | 1 | For the main module, sized to fit in/near the ceiling light fixture. |
 
@@ -77,7 +77,20 @@ HY2.0-4P Grove port (available for I2C sensors):
 | GND | — |
 | 5V | — |
 
-Hat2-Bus 16-pin header (available for the moisture/pH ADC inputs, OneWire temp probe, and relay driver outputs — exact per-pin function TBD): GPIO 44, 43, 42, 41, 40, 39, 23, 22, 21, 20, 19, plus 5V/3.3V/GND rails. GPIO21 is now tentatively claimed as the warming-pad relay's default (WC_POT_HEAT_RELAY_GPIO) -- still unconfirmed against the schematic like the rest of this list.
+Hat2-Bus 16-pin header -- full pin-by-pin layout now pulled from M5Stack's docs page (left/right columns as printed there; still only G19/G20 confirmed on real hardware, rest unconfirmed against the physical silkscreen):
+
+| Pin | Left | Right |
+|---|---|---|
+| 1 / 2 | GND | G44 |
+| 3 / 4 | 5V | G43 |
+| 5 / 6 | G21 | G42 |
+| 7 / 8 | G20 | G41 |
+| 9 / 10 | G19 | G40 |
+| 11 / 12 | NC | G39 |
+| 13 / 14 | 3V3 | G23 |
+| 15 / 16 | 5V | G22 |
+
+Assignments so far: G19 = moisture ADC (`WC_POT_MOISTURE_ADC_GPIO`, confirmed on hardware), G20 = DS18B20 1-Wire (`WC_POT_DS18B20_GPIO`, confirmed on hardware), G21 = warming-pad relay control (`WC_POT_HEAT_RELAY_GPIO`, unconfirmed), G22 = reserved for the pump relay's IN pin (not yet a Kconfig option -- see `docs/wiring/pot-controller-wiring.svg`), pin 15's 5V feeds the pump relay's coil supply. G23 and G39-G44 remain unused, earmarked for the pH sensor and any future expansion.
 
 USB-C ports: one is a Host port (peripherals), the other is the OTG/firmware-download port — **the one to connect to the Pi for flashing**. Confirmed by both sources above; not yet confirmed which physical port is which without checking the board's own silkscreen labels when it's in hand.
 

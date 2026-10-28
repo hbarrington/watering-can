@@ -111,13 +111,14 @@ menu "Watering Can Pot Module Configuration"
             bool "Warming-pad relay is active-low"
             default n
             help
-                Default n (active-HIGH) on purpose: pick a 3.3V-native,
-                active-HIGH relay for this from the start (e.g. another
-                Adafruit Power Relay FeatherWing) rather than repeating
-                the main grow-light controller's whole
-                WC_RELAY_ACTIVE_LOW saga -- see the main README's
-                Learnings for the full story of what the old 5V-logic-
-                threshold relay modules did on a 3.3V GPIO.
+                Default n (active-HIGH): this pot's warming-pad relay
+                is decided as another Adafruit Power Relay FeatherWing
+                (same part as the grow-light relay bank, 3.3V-native,
+                active-HIGH only) rather than repeating the main
+                grow-light controller's whole WC_RELAY_ACTIVE_LOW saga
+                -- see the main README's Learnings for the full story
+                of what the old 5V-logic-threshold relay modules did
+                on a 3.3V GPIO.
 
         config WC_POT_HEAT_SETPOINT_TENTHS_F
             int "Target soil (root-zone) temperature, tenths of a degree F"

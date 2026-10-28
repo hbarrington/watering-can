@@ -1,0 +1,152 @@
+<svg viewBox="0 0 1280 980" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Wiring diagram for one pot controller: M5Stack Unit PoE-P4 wired to the capacitive moisture sensor, DS18B20 soil probe, warming-pad relay driving the 120V heat mat, and the ALMOCN kit's pump relay driving the DC water pump.">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
+  </marker>
+</defs>
+<style>
+  text { font-family: Arial, Helvetica, sans-serif; }
+  .title { font-size: 22px; font-weight: 700; fill: #111827; }
+  .subtitle { font-size: 13px; fill: #4b5563; }
+  .box-label { font-size: 15px; font-weight: 700; fill: #111827; }
+  .box-sub { font-size: 11.5px; fill: #374151; }
+  .pin { font-size: 11px; fill: #111827; font-weight: 600; }
+  .wire-label { font-size: 10.5px; }
+  .note { font-size: 11px; fill: #374151; }
+  .hazard { font-size: 12px; font-weight: 700; fill: #b91c1c; }
+  .legend-text { font-size: 11px; fill: #111827; }
+</style>
+
+<rect x="0" y="0" width="1280" height="980" fill="#ffffff"/>
+
+<text x="640" y="34" text-anchor="middle" class="title">Pot Controller Wiring — M5Stack Unit PoE-P4 (per pot, ×4)</text>
+<text x="640" y="54" text-anchor="middle" class="subtitle">Hat2-Bus header pin numbers per docs.m5stack.com — physically unconfirmed on hardware, verify with a multimeter before trusting silkscreen</text>
+
+<!-- Legend -->
+<g>
+  <rect x="990" y="68" width="260" height="98" fill="#f9fafb" stroke="#d1d5db"/>
+  <text x="1002" y="84" class="legend-text" font-weight="700">Legend</text>
+  <line x1="1002" y1="98" x2="1030" y2="98" stroke="#2563eb" stroke-width="3"/>
+  <text x="1038" y="102" class="legend-text">3.3V logic / data</text>
+  <line x1="1002" y1="116" x2="1030" y2="116" stroke="#059669" stroke-width="3"/>
+  <text x="1038" y="120" class="legend-text">5V DC (pump circuit)</text>
+  <line x1="1002" y1="134" x2="1030" y2="134" stroke="#dc2626" stroke-width="3"/>
+  <text x="1038" y="138" class="legend-text">120V AC mains</text>
+  <line x1="1002" y1="152" x2="1030" y2="152" stroke="#6b7280" stroke-width="3"/>
+  <text x="1038" y="156" class="legend-text">GND</text>
+</g>
+
+<!-- MCU box -->
+<rect x="440" y="70" width="400" height="110" rx="6" fill="#eef2ff" stroke="#3730a3" stroke-width="2"/>
+<text x="640" y="98" text-anchor="middle" class="box-label">M5Stack Unit PoE-P4 (ESP32-P4)</text>
+<text x="640" y="118" text-anchor="middle" class="box-sub">Powered by 802.3at PoE (6W budget) — no WiFi/BT, Ethernet-only</text>
+<text x="640" y="136" text-anchor="middle" class="box-sub">Hat2-Bus 16-pin header: GND=pin1, 3V3=pin13, 5V=pin3/15</text>
+<text x="640" y="154" text-anchor="middle" class="box-sub">pot/main/Kconfig.projbuild sets each GPIO below</text>
+
+<!-- 4 stub pins at bottom of MCU box -->
+<circle cx="500" cy="180" r="5" fill="#2563eb"/>
+<text x="500" y="200" text-anchor="middle" class="pin">G19</text>
+<circle cx="580" cy="180" r="5" fill="#2563eb"/>
+<text x="580" y="200" text-anchor="middle" class="pin">G20</text>
+<circle cx="700" cy="180" r="5" fill="#2563eb"/>
+<text x="700" y="200" text-anchor="middle" class="pin">G21</text>
+<circle cx="780" cy="180" r="5" fill="#059669"/>
+<text x="780" y="200" text-anchor="middle" class="pin">G22</text>
+
+<!-- Peripheral boxes -->
+<!-- 1: Moisture sensor -->
+<rect x="20" y="300" width="280" height="190" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="160" y="326" text-anchor="middle" class="box-label">Capacitive Soil Moisture</text>
+<text x="160" y="344" text-anchor="middle" class="box-label">Sensor (v2.0.0)</text>
+<text x="40" y="368" class="box-sub">AOUT → GPIO19 (ADC1)</text>
+<text x="40" y="386" class="box-sub">WC_POT_MOISTURE_ADC_GPIO</text>
+<text x="40" y="404" class="box-sub">VCC → 3V3 (Hat2-Bus pin 13)</text>
+<text x="40" y="422" class="box-sub">GND → GND (Hat2-Bus pin 1)</text>
+<text x="40" y="446" class="note">Confirmed on hardware: dry ≈2780–2834,</text>
+<text x="40" y="462" class="note">wet ≈1461–1495 raw counts.</text>
+
+<!-- 2: DS18B20 -->
+<rect x="330" y="300" width="280" height="190" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="470" y="326" text-anchor="middle" class="box-label">DS18B20 Soil Temp Probe</text>
+<text x="470" y="344" text-anchor="middle" class="box-label">(1-Wire, DROK)</text>
+<text x="350" y="368" class="box-sub">DATA → GPIO20 (1-Wire)</text>
+<text x="350" y="386" class="box-sub">WC_POT_DS18B20_GPIO</text>
+<text x="350" y="404" class="box-sub">+4.7kΩ pull-up: DATA → 3V3</text>
+<text x="350" y="422" class="box-sub">VCC → 3V3, GND → GND</text>
+<text x="350" y="446" class="note">Breadboard-only today; move to a</text>
+<text x="350" y="462" class="note">soldered/crimped joint (loses presence</text>
+<text x="350" y="478" class="note">pulse intermittently otherwise).</text>
+
+<!-- 3: Heat relay + mat -->
+<rect x="640" y="300" width="300" height="340" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="790" y="326" text-anchor="middle" class="box-label">Adafruit Power Relay</text>
+<text x="790" y="344" text-anchor="middle" class="box-label">FeatherWing — Heat Mat</text>
+<text x="660" y="368" class="box-sub">CTRL → GPIO21, active-HIGH</text>
+<text x="660" y="386" class="box-sub">(WC_POT_HEAT_RELAY_ACTIVE_LOW=n)</text>
+<text x="660" y="404" class="box-sub">Coil is 3.3V-native — no separate</text>
+<text x="660" y="420" class="box-sub">5V coil supply needed</text>
+<text x="660" y="438" class="box-sub">Decided by heat_control component</text>
+<rect x="660" y="454" width="260" height="170" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="790" y="474" text-anchor="middle" class="hazard">⚠ 120V AC MAINS</text>
+<text x="672" y="494" class="note">Hot → relay COM</text>
+<text x="672" y="510" class="note">Relay NO → heat mat hot lead</text>
+<text x="672" y="526" class="note">Neutral → heat mat neutral (direct)</text>
+<text x="672" y="542" class="note">Ground bonded straight through</text>
+<text x="672" y="562" class="note">107W / 0.9A / 120V mat, no built-in</text>
+<text x="672" y="578" class="note">thermostat — relay is the only cutoff</text>
+<text x="672" y="594" class="note">besides heat_control's firmware ceiling.</text>
+<text x="672" y="612" class="note">Verify power OFF before wiring mains.</text>
+
+<!-- 4: Pump relay + pump -->
+<rect x="970" y="300" width="290" height="380" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1115" y="326" text-anchor="middle" class="box-label">ALMOCN Kit Relay Module</text>
+<text x="1115" y="344" text-anchor="middle" class="box-label">(1-ch 5V) — Water Pump</text>
+<text x="988" y="368" class="box-sub">IN → GPIO22 (reserved, not yet</text>
+<text x="988" y="384" class="box-sub">in Kconfig — see note below)</text>
+<text x="988" y="402" class="box-sub">Trigger accepts 3.3–5V, ~5mA</text>
+<text x="988" y="418" class="box-sub">(per DIYables-equivalent 1-ch 5V</text>
+<text x="988" y="434" class="box-sub">relay datasheet) — ESP32-P4's</text>
+<text x="988" y="450" class="box-sub">3.3V GPIO should drive IN directly</text>
+<text x="988" y="468" class="box-sub">Relay VCC → Hat2-Bus 5V (pin 15)</text>
+<text x="988" y="484" class="box-sub">Relay GND → Hat2-Bus GND (pin 1)</text>
+<text x="988" y="502" class="hazard" font-size="11">⚠ Verify H/L trigger jumper —</text>
+<text x="988" y="516" class="hazard" font-size="11">many ship active-LOW by default</text>
+<rect x="988" y="530" width="256" height="130" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+<text x="1115" y="550" text-anchor="middle" class="box-sub" font-weight="700">DC pump circuit (5V/12V)</text>
+<text x="1000" y="570" class="note">Pump's own DC supply → relay COM</text>
+<text x="1000" y="586" class="note">Relay NO → pump + lead</text>
+<text x="1000" y="602" class="note">Pump − lead → supply return</text>
+<text x="1000" y="618" class="note">Flyback diode across pump leads</text>
+<text x="1000" y="634" class="note">(motor back-EMF protection)</text>
+<text x="1000" y="650" class="note">Separate from the 120V side at left.</text>
+
+<!-- wires from MCU to each box -->
+<line x1="500" y1="185" x2="160" y2="300" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="300" y="250" class="wire-label" fill="#2563eb">GPIO19 (ADC)</text>
+
+<line x1="580" y1="185" x2="470" y2="300" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="540" y="250" class="wire-label" fill="#2563eb">GPIO20 (1-Wire)</text>
+
+<line x1="700" y1="185" x2="790" y2="300" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="700" y="250" class="wire-label" fill="#2563eb">GPIO21 (relay CTRL)</text>
+
+<line x1="780" y1="185" x2="1115" y2="300" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="880" y="230" class="wire-label" fill="#059669">GPIO22 (relay IN, reserved)</text>
+
+<!-- footnote -->
+<rect x="20" y="700" width="1240" height="260" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="36" y="724" class="note" font-weight="700">Notes</text>
+<text x="36" y="746" class="note">• GPIO22 is an unused Hat2-Bus pin, physically adjacent to a 5V rail pin (pin 16, next to 5V on pin 15) — convenient for this relay's VCC run.</text>
+<text x="36" y="764" class="note">• GPIO22 is NOT yet a Kconfig option in pot/main/Kconfig.projbuild (no WC_POT_PUMP_RELAY_GPIO exists). This diagram reserves it for when pump-control</text>
+<text x="56" y="782" class="note">  firmware is written — add the Kconfig option (mirroring WC_POT_HEAT_RELAY_GPIO's pattern) before wiring it for real.</text>
+<text x="36" y="804" class="note">• Relay voltage compatibility: the ALMOCN kit's bundled "1-channel 5V relay module" is the same generic design DIYables, SunFounder, and HiLetgo all</text>
+<text x="56" y="822" class="note">  sell for ESP32/ESP8266 — IN pin accepts 3.3–5V at ~5mA, and the relay coil draws its power from a separate 5V DC+/DC− terminal, not the IN pin itself.</text>
+<text x="56" y="840" class="note">  So the M5Stack's 3.3V GPIO should trigger it directly, the same way GPIO21 drives the Adafruit FeatherWing — just confirm the H/L trigger jumper's</text>
+<text x="56" y="858" class="note">  position (many of these ship set to active-LOW) and wire relay_controller's active_low flag to match, same lesson as WC_RELAY_ACTIVE_LOW's saga.</text>
+<text x="36" y="880" class="note">• All 4 Hat2-Bus GPIO assignments above (G19–G22) are per M5Stack's published pinout (docs.m5stack.com) — only G19 and G20 are confirmed on real</text>
+<text x="56" y="898" class="note">  hardware so far. Verify G21 and G22 with a multimeter/continuity test before trusting the silkscreen, same caveat as the rest of this project's pin table.</text>
+<text x="36" y="920" class="note">• pH sensor (pilot, SEN0249) will need its own ADC GPIO from the still-unused Hat2-Bus pins (G23, G39–G44) — not shown here, see hardware_bom.md.</text>
+
+<text x="640" y="965" text-anchor="middle" class="subtitle">See hardware_bom.md for part links/specs and README.md Learnings for the WC_RELAY_ACTIVE_LOW and heat_control design history referenced above.</text>
+</svg>
