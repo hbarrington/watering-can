@@ -1,5 +1,5 @@
-<svg viewBox="0 0 1280 980" xmlns="http://www.w3.org/2000/svg" role="img"
-     aria-label="Wiring diagram for one pot controller: M5Stack Unit PoE-P4 wired to the capacitive moisture sensor, DS18B20 soil probe, warming-pad relay driving the 120V heat mat, and the ALMOCN kit's pump relay driving the DC water pump.">
+<svg viewBox="0 0 1280 1010" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Wiring diagram for one pot controller: M5Stack Unit PoE-P4 wired to the capacitive moisture sensor, DS18B20 soil probe, warming-pad relay driving the 120V heat mat, and the ALMOCN kit's pump relay driving the DC water pump." xmlns:c2pa="http://c2pa.org/manifest"><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1N2Y1NTE0Zi1iNzM4LTRlN2UtOTk4ZC1jNWUxZmU2YTljYWIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOLd4R6wR2kyg1+eKIampksAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo5Mzk0YTQxYi03ODJjLTQ0ZWMtYjdmMS1mMzk3ZDE0OTA0YjRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoUgOeW5VG1+Nzn6QiHwa3VAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggoJXXqEb1YqdGAU/Esc+Fvaj0/DnRNtb2BpGzPsUh7rWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaClTe0TrpBAW86GvuT0eBfQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIA4I2ydTfzaYaiFIh4KNd4zs8fnyTUe4c5PiUbDtyPzpZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQF8Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjU3ZjU1MTRmLWI3MzgtNGU3ZS05OThkLWM1ZTFmZTZhOWNhYi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmU2YjFhM2M3LTc2NmEtNDU2MC1iYjJiLWI1ZmI1ODU3MTg5MXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCgldeoRvVip0YBT8Sxz4W9qPT8OdE21vYGkbM+xSHutaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg46GjG7SQNYb23VPrYY9RDLNDAa5+QsCuqGf5mOAr5R2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggxfOtSsHZFIe78IBDI1yZC2muaCX2lTAN0/TdJRtCC2N0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQN59AitW+xXOfBhotHEbrQEph+UyTfO/3OAhl6f2lucevbypDYeg3nUPJ4y14tPwxS9JBfcsBlq3zWdpdK+QjD8=</c2pa:manifest></metadata>
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
@@ -18,7 +18,7 @@
   .legend-text { font-size: 11px; fill: #111827; }
 </style>
 
-<rect x="0" y="0" width="1280" height="980" fill="#ffffff"/>
+<rect x="0" y="0" width="1280" height="1010" fill="#ffffff"/>
 
 <text x="640" y="34" text-anchor="middle" class="title">Pot Controller Wiring — M5Stack Unit PoE-P4 (per pot, ×4)</text>
 <text x="640" y="54" text-anchor="middle" class="subtitle">Hat2-Bus header pin numbers per docs.m5stack.com — physically unconfirmed on hardware, verify with a multimeter before trusting silkscreen</text>
@@ -79,7 +79,7 @@
 <text x="350" y="478" class="note">pulse intermittently otherwise).</text>
 
 <!-- 3: Heat relay + mat -->
-<rect x="640" y="300" width="300" height="340" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="640" y="300" width="300" height="360" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
 <text x="790" y="326" text-anchor="middle" class="box-label">Adafruit Power Relay</text>
 <text x="790" y="344" text-anchor="middle" class="box-label">FeatherWing — Heat Mat</text>
 <text x="660" y="368" class="box-sub">CTRL → GPIO21, active-HIGH</text>
@@ -87,7 +87,7 @@
 <text x="660" y="404" class="box-sub">Coil is 3.3V-native — no separate</text>
 <text x="660" y="420" class="box-sub">5V coil supply needed</text>
 <text x="660" y="438" class="box-sub">Decided by heat_control component</text>
-<rect x="660" y="454" width="260" height="170" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="660" y="454" width="260" height="190" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
 <text x="790" y="474" text-anchor="middle" class="hazard">⚠ 120V AC MAINS</text>
 <text x="672" y="494" class="note">Hot → relay COM</text>
 <text x="672" y="510" class="note">Relay NO → heat mat hot lead</text>
@@ -96,10 +96,12 @@
 <text x="672" y="562" class="note">107W / 0.9A / 120V mat, no built-in</text>
 <text x="672" y="578" class="note">thermostat — relay is the only cutoff</text>
 <text x="672" y="594" class="note">besides heat_control's firmware ceiling.</text>
-<text x="672" y="612" class="note">Verify power OFF before wiring mains.</text>
+<text x="672" y="610" class="note">Verify power OFF before wiring mains.</text>
+<text x="672" y="630" class="note" font-weight="700">C2 decoupling cap (0.1uF + ~470uF)</text>
+<text x="672" y="644" class="note">at relay's coil power pins (3V3/GND).</text>
 
 <!-- 4: Pump relay + pump -->
-<rect x="970" y="300" width="290" height="380" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="970" y="300" width="290" height="395" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1115" y="326" text-anchor="middle" class="box-label">ALMOCN Kit Relay Module</text>
 <text x="1115" y="344" text-anchor="middle" class="box-label">(1-ch 5V) — Water Pump</text>
 <text x="988" y="368" class="box-sub">IN → GPIO22 (reserved, not yet</text>
@@ -112,14 +114,17 @@
 <text x="988" y="484" class="box-sub">Relay GND → Hat2-Bus GND (pin 1)</text>
 <text x="988" y="502" class="hazard" font-size="11">⚠ Verify H/L trigger jumper —</text>
 <text x="988" y="516" class="hazard" font-size="11">many ship active-LOW by default</text>
-<rect x="988" y="530" width="256" height="130" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
-<text x="1115" y="550" text-anchor="middle" class="box-sub" font-weight="700">DC pump circuit (5V/12V)</text>
-<text x="1000" y="570" class="note">Pump's own DC supply → relay COM</text>
-<text x="1000" y="586" class="note">Relay NO → pump + lead</text>
-<text x="1000" y="602" class="note">Pump − lead → supply return</text>
-<text x="1000" y="618" class="note">Flyback diode across pump leads</text>
-<text x="1000" y="634" class="note">(motor back-EMF protection)</text>
-<text x="1000" y="650" class="note">Separate from the 120V side at left.</text>
+<rect x="988" y="530" width="256" height="150" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+<text x="1115" y="548" text-anchor="middle" class="box-sub" font-weight="700">DC pump circuit — shared 5V rail</text>
+<text x="1000" y="566" class="note">COM ← Hat2-Bus 5V (pin 15),</text>
+<text x="1000" y="580" class="note">same rail as relay VCC above</text>
+<text x="1000" y="594" class="note">Relay NO → pump + lead</text>
+<text x="1000" y="608" class="note">Pump − lead → Hat2-Bus GND (pin 1)</text>
+<text x="1000" y="622" class="note">Flyback diode across pump leads</text>
+<text x="1000" y="636" class="note">(motor back-EMF protection)</text>
+<text x="1000" y="650" class="note" font-weight="700">C1 decoupling cap (0.1uF + ~470uF)</text>
+<text x="1000" y="664" class="note">at relay's power pins — full layout</text>
+<text x="1000" y="676" class="note">in pump-wiring.svg</text>
 
 <!-- wires from MCU to each box -->
 <line x1="500" y1="185" x2="160" y2="300" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
@@ -135,7 +140,7 @@
 <text x="880" y="230" class="wire-label" fill="#059669">GPIO22 (relay IN, reserved)</text>
 
 <!-- footnote -->
-<rect x="20" y="700" width="1240" height="260" fill="#f9fafb" stroke="#d1d5db"/>
+<rect x="20" y="700" width="1240" height="290" fill="#f9fafb" stroke="#d1d5db"/>
 <text x="36" y="724" class="note" font-weight="700">Notes</text>
 <text x="36" y="746" class="note">• GPIO22 is an unused Hat2-Bus pin, physically adjacent to a 5V rail pin (pin 16, next to 5V on pin 15) — convenient for this relay's VCC run.</text>
 <text x="36" y="764" class="note">• GPIO22 is NOT yet a Kconfig option in pot/main/Kconfig.projbuild (no WC_POT_PUMP_RELAY_GPIO exists). This diagram reserves it for when pump-control</text>
@@ -147,6 +152,9 @@
 <text x="36" y="880" class="note">• All 4 Hat2-Bus GPIO assignments above (G19–G22) are per M5Stack's published pinout (docs.m5stack.com) — only G19 and G20 are confirmed on real</text>
 <text x="56" y="898" class="note">  hardware so far. Verify G21 and G22 with a multimeter/continuity test before trusting the silkscreen, same caveat as the rest of this project's pin table.</text>
 <text x="36" y="920" class="note">• pH sensor (pilot, SEN0249) will need its own ADC GPIO from the still-unused Hat2-Bus pins (G23, G39–G44) — not shown here, see hardware_bom.md.</text>
+<text x="36" y="938" class="note">• Decided: the pump draws its 5V from the Hat2-Bus rail directly (pin 15/pin 1) instead of a separate dedicated supply — current budget is fine, but the</text>
+<text x="56" y="954" class="note">  motor's switching noise/inrush is a real (accepted) risk, mitigated with C1/C2 decoupling caps on both relays. See README.md Learnings and hardware_bom.md.</text>
+<text x="36" y="974" class="note">• Companion diagrams: pump-wiring.svg (pump relay + capacitor + flyback diode detail), pot-controller-power-wiring-3d.svg (physical Hat2-Bus pin layout).</text>
 
-<text x="640" y="965" text-anchor="middle" class="subtitle">See hardware_bom.md for part links/specs and README.md Learnings for the WC_RELAY_ACTIVE_LOW and heat_control design history referenced above.</text>
+<text x="640" y="998" text-anchor="middle" class="subtitle">See hardware_bom.md for part links/specs and README.md Learnings for the WC_RELAY_ACTIVE_LOW and heat_control design history referenced above.</text>
 </svg>
