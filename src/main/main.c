@@ -50,11 +50,15 @@ void app_main(void)
         CONFIG_WC_LIGHT_RELAY3_GPIO,
         CONFIG_WC_LIGHT_RELAY4_GPIO,
     };
+    // relay_controller now takes per-channel polarity (see its header) --
+    // every grow-light relay on this bank is the same part, so all
+    // channels just repeat the one CONFIG_WC_RELAY_ACTIVE_LOW value.
 #ifdef CONFIG_WC_RELAY_ACTIVE_LOW
-    relay_controller_init(relay_gpios, CONFIG_WC_NUM_LIGHT_RELAYS, true);
+    const bool relay_active_low[RELAY_MAX_CHANNELS] = { true, true, true, true };
 #else
-    relay_controller_init(relay_gpios, CONFIG_WC_NUM_LIGHT_RELAYS, false);
+    const bool relay_active_low[RELAY_MAX_CHANNELS] = { false, false, false, false };
 #endif
+    relay_controller_init(relay_gpios, relay_active_low, CONFIG_WC_NUM_LIGHT_RELAYS);
 
     // No network dependency, same reasoning as light_state_init() above.
     ESP_ERROR_CHECK(dht11_init(CONFIG_WC_DHT11_GPIO));

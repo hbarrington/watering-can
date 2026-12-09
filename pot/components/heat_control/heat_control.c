@@ -1,5 +1,6 @@
 #include "heat_control.h"
 
+#include <inttypes.h>
 #include <math.h>
 
 #include "esp_log.h"
@@ -10,6 +11,9 @@
 #include "sdkconfig.h"
 
 static const char *TAG = "heat_control";
+
+_Static_assert(CONFIG_WC_POT_HEAT_OVERRIDE_DEFAULT_S <= CONFIG_WC_POT_HEAT_OVERRIDE_MAX_S,
+               "WC_POT_HEAT_OVERRIDE_DEFAULT_S must not exceed WC_POT_HEAT_OVERRIDE_MAX_S");
 
 // Kconfig stores temperatures in tenths of a degree F (no float support
 // in Kconfig's int type) -- converted to Celsius once at init.
@@ -46,11 +50,61 @@ static int64_t s_heating_started_us = -1;
 static float s_heating_started_filtered_c;
 static float s_last_raw_c;
 
+static bool s_override_active = false;
+static bool s_override_on = false;
+static int64_t s_override_end_us = -1;  // -1 = no expiry
+static esp_timer_handle_t s_override_timer;
+
+// Caller holds s_mutex. Hands the relay back to automatic control, off --
+// the min-off dwell (s_state_since_us = now) then keeps a just-ended ON
+// override from being immediately followed by an automatic ON, which
+// protects the relay from fast cycling.
+static void end_override_locked(int64_t now_us, const char *why)
+{
+    if (!s_override_active) {
+        return;
+    }
+    esp_timer_stop(s_override_timer);  // ESP_ERR_INVALID_STATE if not running -- fine
+    s_override_active = false;
+    s_override_end_us = -1;
+    s_heater_on = false;
+    relay_controller_set(s_relay_index, false);
+    s_state_since_us = now_us;
+    s_heating_started_us = -1;
+    if (s_mode != HEAT_CONTROL_MODE_SAFETY_FAULT) {
+        s_mode = HEAT_CONTROL_MODE_IDLE;
+    }
+    ESP_LOGI(TAG, "manual override ended (%s) -- heater OFF, automatic control resumed", why);
+}
+
+static void override_timer_cb(void *arg)
+{
+    (void)arg;
+    xSemaphoreTake(s_mutex, portMAX_DELAY);
+    int64_t now_us = esp_timer_get_time();
+    // A newer override may have replaced the one this timer was armed for
+    // between the timer firing and us getting the mutex -- only end it if
+    // its own deadline has actually passed.
+    if (s_override_active && s_override_end_us >= 0 && now_us >= s_override_end_us) {
+        end_override_locked(now_us, "expired");
+    }
+    xSemaphoreGive(s_mutex);
+}
+
 esp_err_t heat_control_init(uint8_t relay_index)
 {
     s_mutex = xSemaphoreCreateMutex();
     if (!s_mutex) {
         return ESP_ERR_NO_MEM;
+    }
+
+    const esp_timer_create_args_t timer_args = {
+        .callback = override_timer_cb,
+        .name = "heat_override",
+    };
+    esp_err_t err = esp_timer_create(&timer_args, &s_override_timer);
+    if (err != ESP_OK) {
+        return err;
     }
 
     s_relay_index = relay_index;
@@ -70,6 +124,9 @@ esp_err_t heat_control_init(uint8_t relay_index)
     s_fault_reason = HEAT_CONTROL_FAULT_NONE;
     s_state_since_us = esp_timer_get_time();
     s_heating_started_us = -1;
+    s_override_active = false;
+    s_override_on = false;
+    s_override_end_us = -1;
 
     relay_controller_set(s_relay_index, false);
 
@@ -128,6 +185,10 @@ void heat_control_update(float soil_temp_c, bool sensor_ok)
             s_fault_reason = HEAT_CONTROL_FAULT_OVERTEMP;
             s_state_since_us = now_us;
         }
+        if (s_override_active && s_override_on) {
+            ESP_LOGE(TAG, "SAFETY: cancelling manual ON override");
+            end_override_locked(now_us, "overtemp");
+        }
         if (s_heater_on) {
             s_heater_on = false;
             relay_controller_set(s_relay_index, false);
@@ -156,6 +217,13 @@ void heat_control_update(float soil_temp_c, bool sensor_ok)
             xSemaphoreGive(s_mutex);
             return;
         }
+    }
+
+    // --- Manual override: the filter and overtemp ceiling above keep
+    // running, but nothing below gets to touch the relay until it ends. ---
+    if (s_override_active) {
+        xSemaphoreGive(s_mutex);
+        return;
     }
 
     // --- Stuck-heater sanity check: did commanding the relay ON
@@ -233,7 +301,67 @@ heat_control_status_t heat_control_get_status(void)
         .raw_temp_c = s_last_raw_c,
         .trend_c_per_min = s_trend_c_per_s * 60.0f,
         .setpoint_c = s_setpoint_c,
+        .override_active = s_override_active,
+        .override_on = s_override_on,
+        .override_remaining_s = -1,
     };
+    if (s_override_active && s_override_end_us >= 0) {
+        int64_t remaining_us = s_override_end_us - esp_timer_get_time();
+        status.override_remaining_s = remaining_us > 0 ? (remaining_us + 999999) / 1000000 : 0;
+    }
     xSemaphoreGive(s_mutex);
     return status;
+}
+
+esp_err_t heat_control_set_override(bool on, uint32_t duration_s)
+{
+    if (on) {
+        if (duration_s == 0) {
+            duration_s = CONFIG_WC_POT_HEAT_OVERRIDE_DEFAULT_S;
+        }
+        if (duration_s > CONFIG_WC_POT_HEAT_OVERRIDE_MAX_S) {
+            return ESP_ERR_INVALID_ARG;
+        }
+    } else if (duration_s > CONFIG_WC_POT_OVERRIDE_OFF_MAX_S) {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    xSemaphoreTake(s_mutex, portMAX_DELAY);
+    if (on && (!s_have_reading ||
+               (s_mode == HEAT_CONTROL_MODE_SAFETY_FAULT && s_fault_reason == HEAT_CONTROL_FAULT_OVERTEMP))) {
+        xSemaphoreGive(s_mutex);
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    int64_t now_us = esp_timer_get_time();
+    esp_timer_stop(s_override_timer);
+    s_override_active = true;
+    s_override_on = on;
+    s_override_end_us = duration_s ? now_us + (int64_t)duration_s * 1000000LL : -1;
+    if (duration_s) {
+        esp_timer_start_once(s_override_timer, (uint64_t)duration_s * 1000000ULL);
+    }
+
+    s_heater_on = on;
+    s_heating_started_us = -1;  // manual ON time doesn't feed the stuck-heater check
+    s_state_since_us = now_us;
+    if (s_mode != HEAT_CONTROL_MODE_SAFETY_FAULT) {
+        s_mode = on ? HEAT_CONTROL_MODE_HEATING : HEAT_CONTROL_MODE_IDLE;
+    }
+    relay_controller_set(s_relay_index, on);
+    xSemaphoreGive(s_mutex);
+
+    if (duration_s) {
+        ESP_LOGW(TAG, "manual override: heater %s for %" PRIu32 "s", on ? "ON" : "OFF", duration_s);
+    } else {
+        ESP_LOGW(TAG, "manual override: heater OFF until resumed");
+    }
+    return ESP_OK;
+}
+
+void heat_control_clear_override(void)
+{
+    xSemaphoreTake(s_mutex, portMAX_DELAY);
+    end_override_locked(esp_timer_get_time(), "resumed via API");
+    xSemaphoreGive(s_mutex);
 }

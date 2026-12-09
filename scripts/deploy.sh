@@ -44,7 +44,7 @@
 # stale --ota-host IP).
 #
 # --ota requires the web_api component's OTA endpoint to already be running
-# on the device (src/ only, as of writing) -- i.e. you've already flashed
+# on the device (src/ and pot/ both have it -- components/ota_http) -- i.e. you've already flashed
 # it over USB at least once since the partition table switched to
 # CONFIG_PARTITION_TABLE_TWO_OTA. It builds on the Pi as usual, then runs
 # `curl -X POST --data-binary @<bin> http://$OTA_HOST:$OTA_PORT/ota` from
@@ -117,6 +117,18 @@ fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# Firmware version string (what /status reports as firmware_version),
+# computed HERE from the dev machine's real git history. Left to itself,
+# ESP-IDF runs `git describe` inside the project dir at build time -- but
+# that runs on the Pi, and .git/ is excluded from the rsync below, so it
+# was describing whatever stale .git the Pi's copy happened to have (every
+# build came out as "16cef69-dirty" regardless of what was actually in
+# it). Passed to the Pi's reconfigure as PROJECT_VER, which ESP-IDF
+# checks before falling back to git. "-dirty" means uncommitted changes
+# were deployed, same meaning as plain `git describe --dirty`.
+FW_VERSION="$(git -C "$REPO_ROOT" describe --always --tags --dirty 2>/dev/null || echo unknown)"
+echo "==> Firmware version: $FW_VERSION"
+
 echo "==> Syncing $REPO_ROOT to $REMOTE_HOST:$REMOTE_PATH"
 rsync -avz --delete \
     --exclude='.git/' \
@@ -175,7 +187,10 @@ if [ "$FLASH_ONLY" -eq 0 ]; then
     # lived on. Lesson: anything meant to affect the Pi's state has to be
     # inside the REMOTE_CMDS string, not next to it.)
     REMOTE_CMDS="$REMOTE_CMDS; if [ -f sdkconfig ]; then sed -i -E '/^CONFIG_(PARTITION_TABLE|ESPTOOLPY_FLASHSIZE)/d' sdkconfig; fi"
-    REMOTE_CMDS="$REMOTE_CMDS && idf.py reconfigure && idf.py build"
+    # -DPROJECT_VER lands in CMakeCache.txt, so a later manual `idf.py
+    # build` on the Pi keeps the last deployed version rather than going
+    # back to the Pi's stale git (see FW_VERSION above).
+    REMOTE_CMDS="$REMOTE_CMDS && idf.py -DPROJECT_VER='$FW_VERSION' reconfigure && idf.py build"
 fi
 if [ "$OTA_MODE" -eq 1 ]; then
     # Read the exact built binary name out of project_description.json

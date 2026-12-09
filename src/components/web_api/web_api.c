@@ -10,12 +10,11 @@
 #include "esp_app_desc.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
-#include "esp_ota_ops.h"
-#include "esp_partition.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "http_json.h"
+#include "ota_http.h"
 #include "sdkconfig.h"
 
 #include "light_schedule.h"
@@ -28,7 +27,6 @@ static const char *TAG = "web_api";
 // ({"on_hour":4,...} / {"on":true}), not firmware uploads (that's /ota,
 // which streams instead of buffering).
 #define JSON_BODY_MAX_LEN 512
-#define OTA_RECV_BUF_SIZE 1024
 
 static bool current_schedule_on(void)
 {
@@ -111,6 +109,7 @@ static esp_err_t status_get_handler(httpd_req_t *req)
     cJSON_AddItemToObject(root, "temperature", dht11_to_json());
     cJSON_AddStringToObject(root, "now", time_buf);
     cJSON_AddStringToObject(root, "firmware_version", app_desc->version);
+    cJSON_AddStringToObject(root, "running_partition", ota_http_running_partition_label());
     cJSON_AddNumberToObject(root, "uptime_s", (double)(esp_timer_get_time() / 1000000));
 
     return http_json_send(req, root);
@@ -208,87 +207,6 @@ static esp_err_t temperature_get_handler(httpd_req_t *req)
     return http_json_send(req, dht11_to_json());
 }
 
-static esp_err_t ota_post_handler(httpd_req_t *req)
-{
-    if (req->content_len <= 0) {
-        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Missing firmware body");
-        return ESP_FAIL;
-    }
-
-    const esp_partition_t *update_partition = esp_ota_get_next_update_partition(NULL);
-    if (!update_partition) {
-        ESP_LOGE(TAG, "No OTA update partition available -- was CONFIG_PARTITION_TABLE_TWO_OTA actually flashed?");
-        httpd_resp_send_500(req);
-        return ESP_FAIL;
-    }
-    if ((size_t)req->content_len > update_partition->size) {
-        ESP_LOGE(TAG, "OTA image (%d bytes) too large for partition %s (%u bytes)",
-                 req->content_len, update_partition->label, (unsigned)update_partition->size);
-        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Firmware image too large for OTA partition");
-        return ESP_FAIL;
-    }
-
-    ESP_LOGI(TAG, "OTA starting: %d bytes -> partition %s", req->content_len, update_partition->label);
-
-    esp_ota_handle_t ota_handle;
-    esp_err_t err = esp_ota_begin(update_partition, req->content_len, &ota_handle);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "esp_ota_begin failed: %s", esp_err_to_name(err));
-        httpd_resp_send_500(req);
-        return ESP_FAIL;
-    }
-
-    char buf[OTA_RECV_BUF_SIZE];
-    int remaining = req->content_len;
-    while (remaining > 0) {
-        int recv_len = httpd_req_recv(req, buf, MIN(remaining, (int)sizeof(buf)));
-        if (recv_len <= 0) {
-            if (recv_len == HTTPD_SOCK_ERR_TIMEOUT) {
-                continue;
-            }
-            ESP_LOGE(TAG, "OTA recv failed (%d), aborting", recv_len);
-            esp_ota_abort(ota_handle);
-            httpd_resp_send_500(req);
-            return ESP_FAIL;
-        }
-        err = esp_ota_write(ota_handle, buf, recv_len);
-        if (err != ESP_OK) {
-            ESP_LOGE(TAG, "esp_ota_write failed: %s", esp_err_to_name(err));
-            esp_ota_abort(ota_handle);
-            httpd_resp_send_500(req);
-            return ESP_FAIL;
-        }
-        remaining -= recv_len;
-    }
-
-    err = esp_ota_end(ota_handle);
-    if (err != ESP_OK) {
-        // esp_ota_end() is what actually validates the image (size/SHA256/
-        // magic byte) -- a failure here usually means a corrupt or
-        // non-firmware body, not a transport error.
-        ESP_LOGE(TAG, "esp_ota_end failed (bad image?): %s", esp_err_to_name(err));
-        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid firmware image");
-        return ESP_FAIL;
-    }
-
-    err = esp_ota_set_boot_partition(update_partition);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "esp_ota_set_boot_partition failed: %s", esp_err_to_name(err));
-        httpd_resp_send_500(req);
-        return ESP_FAIL;
-    }
-
-    ESP_LOGI(TAG, "OTA complete, rebooting into %s", update_partition->label);
-    httpd_resp_set_type(req, "application/json");
-    httpd_resp_sendstr(req, "{\"ok\":true,\"rebooting\":true}");
-
-    // Give the response a moment to actually flush over the socket before
-    // esp_restart() cuts everything off.
-    vTaskDelay(pdMS_TO_TICKS(500));
-    esp_restart();
-    return ESP_OK; // unreachable
-}
-
 esp_err_t web_api_start(void)
 {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
@@ -309,7 +227,7 @@ esp_err_t web_api_start(void)
         { .uri = "/lights", .method = HTTP_POST, .handler = lights_post_handler },
         { .uri = "/resume", .method = HTTP_POST, .handler = resume_post_handler },
         { .uri = "/temperature", .method = HTTP_GET, .handler = temperature_get_handler },
-        { .uri = "/ota", .method = HTTP_POST, .handler = ota_post_handler },
+        { .uri = "/ota", .method = HTTP_POST, .handler = ota_http_post_handler },
     };
     for (size_t i = 0; i < sizeof(routes) / sizeof(routes[0]); i++) {
         ESP_ERROR_CHECK(httpd_register_uri_handler(server, &routes[i]));

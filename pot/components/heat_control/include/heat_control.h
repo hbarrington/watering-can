@@ -61,6 +61,14 @@ typedef struct {
     float raw_temp_c;               // last raw DS18B20 reading passed in
     float trend_c_per_min;          // smoothed dT/dt, for diagnostics/tuning
     float setpoint_c;
+
+    // Manual override (heat_control_set_override()) -- while active, the
+    // automatic control above is suspended and the relay holds
+    // override_on. A latched fault stays in mode/fault_reason underneath
+    // the override and is still in effect when it ends.
+    bool override_active;
+    bool override_on;
+    int64_t override_remaining_s;   // -1 = no expiry (OFF until resumed); meaningless if !override_active
 } heat_control_status_t;
 
 // Configures relay channel `relay_index` as the one this module drives
@@ -92,3 +100,35 @@ void heat_control_update(float soil_temp_c, bool sensor_ok);
 
 // Thread-safe snapshot for /status.
 heat_control_status_t heat_control_get_status(void);
+
+// Manual override (POST /heat): forces the relay ON or OFF right away
+// (same "takes effect immediately" rule as the grow light's POST /lights)
+// and suspends the automatic controller until it expires or
+// heat_control_clear_override() is called. Not persisted -- a reboot
+// always comes back in automatic control with the relay off.
+//
+// `duration_s` == 0 means the default: WC_POT_HEAT_OVERRIDE_DEFAULT_S
+// for ON, and no expiry for OFF. ON is always time-limited (an unattended
+// 120V pad never gets an open-ended ON) -- a duration above
+// WC_POT_HEAT_OVERRIDE_MAX_S returns ESP_ERR_INVALID_ARG, as does an OFF
+// duration above WC_POT_OVERRIDE_OFF_MAX_S.
+//
+// Safety that still applies during an ON override: the overtemp ceiling
+// (WC_POT_HEAT_SAFETY_MAX_TENTHS_F) is checked against every reading and
+// ends the override, forcing the pad off. ON is refused with
+// ESP_ERR_INVALID_STATE while an OVERTEMP fault is active, or before the
+// first soil-temperature reading (the ceiling can't be enforced without
+// one). It IS allowed during a latched STUCK_HEATER fault -- a person
+// checking whether the relay clicks is exactly how that fault gets
+// diagnosed. The fault stays latched underneath and is still in effect
+// once the override ends. The stuck-heater check itself doesn't run on
+// manual ON time.
+//
+// Expiry runs off its own esp_timer, not heat_control_update(), so it
+// still fires if the DS18B20 stops answering mid-override.
+esp_err_t heat_control_set_override(bool on, uint32_t duration_s);
+
+// Ends any active override (POST /heat/resume): the relay goes off and
+// automatic control resumes, subject to the normal min-off dwell time.
+// No-op if no override is active.
+void heat_control_clear_override(void);

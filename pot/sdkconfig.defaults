@@ -18,6 +18,18 @@ CONFIG_ESP32P4_REV_MIN_300=y
 CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
 
+# OTA support (POST /ota, components/ota_http -- same handler src/ uses):
+# "Factory app, two OTA definitions" gives factory + ota_0 + ota_1 app
+# slots (1MB each). The pot binary was ~590KB when this was added, so
+# there's headroom, but if it ever outgrows 1MB the fix is a custom
+# partitions.csv with bigger slots -- this board has 16MB to spend.
+# Switching partition tables needs one USB flash (it rewrites the
+# on-chip table); every /ota push after that round-robins ota_0/ota_1.
+# deploy.sh strips stale CONFIG_PARTITION_TABLE_* keys from the Pi's
+# sdkconfig before every build so this actually takes effect (see the
+# README Learnings for how that bit src/ the first time).
+CONFIG_PARTITION_TABLE_TWO_OTA=y
+
 # Ethernet bring-up (Phase 2): internal EMAC + IP101 PHY over the Unit
 # PoE-P4's RJ45/PoE port, via the same protocol_examples_common helper
 # src/ uses for WiFi (example_connect() dispatches to Ethernet when this

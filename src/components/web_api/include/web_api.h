@@ -7,7 +7,7 @@
 //                          (same {available, value(s)} shape as /temperature below --
 //                          added so one poll gets both light state and ambient
 //                          conditions, e.g. a single Home Assistant RESTful Sensor),
-//                          firmware version, uptime
+//                          firmware version, running_partition ("factory"/"ota_0"/"ota_1"), uptime
 //   GET  /schedule      -- current ON/OFF window
 //   PUT  /schedule       -- update the window (any subset of on_hour/on_minute/off_hour/off_minute),
 //                          persists to NVS

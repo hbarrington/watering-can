@@ -224,6 +224,230 @@ menu "Watering Can Pot Module Configuration"
             help
                 10 = 1.0F. See WC_POT_HEAT_STUCK_TIMEOUT_S.
 
+        config WC_POT_HEAT_OVERRIDE_DEFAULT_S
+            int "Manual ON override default duration, seconds"
+            range 1 86400
+            default 1800
+            help
+                How long POST /heat {"on": true} holds the warming pad on
+                when the request doesn't give a duration_s. 1800 = 30
+                minutes. Must not exceed WC_POT_HEAT_OVERRIDE_MAX_S.
+
+        config WC_POT_HEAT_OVERRIDE_MAX_S
+            int "Manual ON override maximum duration, seconds"
+            range 1 86400
+            default 7200
+            help
+                Longest duration_s POST /heat {"on": true} accepts. 7200 =
+                2 hours. A manual ON is always time-limited, so a forgotten
+                override can't leave an unattended 120V pad on
+                indefinitely. The overtemp ceiling
+                (WC_POT_HEAT_SAFETY_MAX_TENTHS_F) still applies during an
+                override and ends it early.
+
     endmenu
+
+    menu "Watering Control"
+
+        config WC_POT_PUMP_RELAY_GPIO
+            int "Water pump relay control GPIO"
+            range 0 54
+            default 22
+            help
+                Hat2-Bus GPIO driving the water pump's Adafruit Power
+                Relay FeatherWing (same part as the warming-pad relay --
+                see hardware_bom.md). Reserved as GPIO22 (Hat2-Bus pin 16)
+                in the wiring diagrams (docs/wiring/pump-wiring.svg) since
+                it's physically adjacent to the 5V rail pin (pin 15) the
+                pump motor's own switched-side current still draws from,
+                even though the relay's coil now draws from pin 13/3V3
+                instead (see WC_POT_PUMP_RELAY_ACTIVE_LOW below). Verify
+                with a multimeter/continuity test before trusting the
+                silkscreen, same caveat as every other Hat2-Bus pin in
+                this project.
+
+        config WC_POT_PUMP_RELAY_ACTIVE_LOW
+            bool "Water pump relay is active-low"
+            default n
+            help
+                Default n (active-HIGH): the pump relay is now an Adafruit
+                Power Relay FeatherWing, the same part (and same polarity)
+                as this pot's warming-pad relay
+                (WC_POT_HEAT_RELAY_ACTIVE_LOW, also n) -- see
+                hardware_bom.md. The FeatherWing has no H/L trigger jumper
+                to check; it selects its control GPIO via a solder jumper
+                on the board instead, which is unrelated to polarity. This
+                option is kept distinct (and relay_controller still takes
+                a per-channel active_low array, not one shared bool) so a
+                future relay of a different polarity can still be mixed in
+                without repeating the WC_RELAY_ACTIVE_LOW saga from the
+                main README Learnings -- it just happens that both of this
+                pot's relays currently agree.
+
+        config WC_POT_WATER_LOW_MOISTURE_PERCENT
+            int "Moisture % that triggers a watering pulse"
+            range 0 100
+            default 30
+            help
+                Below this calibrated moisture % (see
+                WC_POT_MOISTURE_RAW_DRY/_WET), the controller will start a
+                watering pulse, subject to every safeguard below. Moist
+                (not submerged) potting soil measured ~59% on this same
+                sensor during calibration -- 30% is a starting point
+                comfortably below that, not yet validated against a full
+                watering cycle on hardware. Tune once you've watched a
+                real dry-down/watering/soak cycle on the serial log.
+
+        config WC_POT_WATER_FILTER_TIME_CONSTANT_S
+            int "EWMA filter time constant, seconds"
+            default 60
+            help
+                Smooths ADC noise out of the raw moisture % before it
+                drives any decision -- same mechanism as
+                WC_POT_HEAT_FILTER_TIME_CONSTANT_S, but much shorter,
+                since this is pure noise suppression, not lag
+                compensation. Soil-moisture lag is handled explicitly by
+                WC_POT_WATER_SOAK_TIME_S below instead of by a long filter
+                constant, because watering is a bounded pulse-then-wait
+                cycle, not continuous feedback control like the heat mat.
+
+        config WC_POT_WATER_PULSE_DURATION_S
+            int "Pump on-time per watering pulse, seconds"
+            default 60
+            help
+                Measured, not placeholder: this pump filled a 2 qt
+                container in 79s through its actual installed tubing and
+                head height (~23.96 mL/s nominal), timed by hand with the
+                user's noted "small amount of power variance" -- sized
+                here at a rounded-down 20 mL/s to stay conservative. 60s
+                at 20 mL/s is ~1.27 qt per pulse. See
+                WC_POT_WATER_MAX_ON_TIME_S_PER_WINDOW below, sized off the
+                same measurement, for how pulses add up against the
+                overall per-window budget.
+
+        config WC_POT_WATER_SOAK_TIME_S
+            int "Soak lockout after each watering pulse, seconds"
+            default 14400
+            help
+                14400 = 4 hours. No new watering decision is made (and
+                moisture readings aren't trusted to drive one) until this
+                elapses after a pulse ends -- covers two different lag
+                sources: water physically taking time to permeate the
+                soil column, and the warming pad (components/heat_control)
+                trapping humidity/condensation near the sensor right after
+                a heating cycle, which can read as falsely wet. Purely a
+                starting point -- tighten or loosen once real dry-down
+                curves are visible on the serial log.
+
+        config WC_POT_WATER_MIN_RESPONSE_PERCENT
+            int "Minimum expected moisture rise after a pulse + soak, %"
+            range 0 100
+            default 3
+            help
+                After a pulse's soak period ends, the controller checks
+                whether the filtered moisture % rose by at least this
+                much. If not, that's one non-response -- see
+                WC_POT_WATER_MAX_CONSECUTIVE_NONRESPONSE. Small on
+                purpose: the sensor isn't precise enough to demand a big
+                swing, just *some* evidence water actually reached the
+                root zone.
+
+        config WC_POT_WATER_MAX_CONSECUTIVE_NONRESPONSE
+            int "Consecutive non-response pulses before latching a fault"
+            default 3
+            help
+                If this many watering pulses in a row produce no
+                measurable moisture rise (see
+                WC_POT_WATER_MIN_RESPONSE_PERCENT), the controller assumes
+                the pump isn't actually delivering water -- empty bucket,
+                airlocked/clogged tubing, a disconnected line, or a dead
+                pump/relay -- and latches WATER_CONTROL_FAULT_PUMP_NOT_
+                RESPONDING until reboot rather than continuing to run a
+                pump that may be dry, same reasoning as
+                WC_POT_HEAT_STUCK_TIMEOUT_S's stuck-heater latch.
+
+        config WC_POT_WATER_WINDOW_HOURS
+            int "Rolling safety-cap window, hours"
+            default 48
+            help
+                The window WC_POT_WATER_MAX_ON_TIME_S_PER_WINDOW is
+                measured over. 48h roughly matches last winter's
+                real-world watering cadence (~4 quarts every few days per
+                tree) rather than a strict daily budget -- a self-clearing
+                rate limit, not a once-a-day allowance.
+
+        config WC_POT_WATER_MAX_ON_TIME_S_PER_WINDOW
+            int "Max pump on-time per window, seconds"
+            default 180
+            help
+                Sized from the real measured flow rate (see
+                WC_POT_WATER_PULSE_DURATION_S): this is the actual
+                safety-critical cap -- regardless of what the moisture
+                sensor says, the pump will never be commanded on if doing
+                so would push its total on-time over this many seconds
+                within the trailing WC_POT_WATER_WINDOW_HOURS. 180s = 3
+                pulses at the default 60s pulse duration, ~3.80 qt per
+                48h window at the conservative 20 mL/s sizing -- just
+                under the ~4 qt/few days anecdotal target, biased toward
+                under- rather than over-watering, and still leaves
+                multiple discrete pulses per window so
+                WC_POT_WATER_MAX_CONSECUTIVE_NONRESPONSE gets a real
+                chance to catch a dry bucket or dead pump before the
+                window's budget is exhausted. Capped in on-time seconds
+                rather than milliliters because that's what this firmware
+                can actually measure precisely without a flow sensor; the
+                /status API reports an estimated volume for convenience
+                once a flow-rate constant is configured, but the cap
+                itself never depends on that estimate being accurate.
+
+        config WC_POT_WATER_MAX_IMPLAUSIBLE_READINGS
+            int "Consecutive implausible moisture readings before latching a fault"
+            default 5
+            help
+                A raw ADC reading pinned at or near either rail (as
+                opposed to tracking within the calibrated dry/wet range)
+                suggests a disconnected or shorted sensor input rather
+                than a real soil reading -- the same class of wiring
+                issue the DS18B20's breadboard connection already hit
+                (see README Learnings). A single implausible sample is
+                debounced like any other missed reading, but this many in
+                a row latches WATER_CONTROL_FAULT_SENSOR_IMPLAUSIBLE
+                until reboot rather than silently never watering again
+                with no visible explanation.
+
+        config WC_POT_WATER_OVERRIDE_DEFAULT_S
+            int "Manual ON override default duration, seconds"
+            range 1 600
+            default 10
+            help
+                How long POST /pump {"on": true} runs the pump when the
+                request doesn't give a duration_s. 10s is about 200-240 mL
+                at the measured flow rate (see
+                WC_POT_WATER_PULSE_DURATION_S). Must not exceed
+                WC_POT_WATER_OVERRIDE_MAX_S.
+
+        config WC_POT_WATER_OVERRIDE_MAX_S
+            int "Manual ON override maximum duration, seconds"
+            range 1 600
+            default 60
+            help
+                Longest duration_s POST /pump {"on": true} accepts. 60s is
+                one automatic pulse, about 1.2-1.4 L. Manual on-time is
+                not blocked by the rolling-window cap
+                (WC_POT_WATER_MAX_ON_TIME_S_PER_WINDOW), but it is counted
+                toward it, so automatic watering accounts for water added
+                by hand.
+
+    endmenu
+
+    config WC_POT_OVERRIDE_OFF_MAX_S
+        int "Manual OFF override maximum duration, seconds (heat and pump)"
+        range 1 2592000
+        default 604800
+        help
+            Longest explicit duration_s that POST /heat or POST /pump
+            accepts with {"on": false}. 604800 = 7 days. An OFF request
+            with no duration_s has no expiry and holds until
+            POST /heat/resume or /pump/resume, or a reboot.
 
 endmenu
