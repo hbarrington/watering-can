@@ -122,33 +122,37 @@ menu "Watering Can Pot Module Configuration"
 
         config WC_POT_HEAT_SETPOINT_TENTHS_F
             int "Target soil (root-zone) temperature, tenths of a degree F"
-            default 650
+            default 700
             help
-                650 = 65.0F (~18.3C). This is a cold-protection FLOOR,
-                not an attempt to hit citrus's actual ~79F root-growth
-                optimum -- chasing that with resistive heat in an
-                outdoor pot would run the pad nonstop for little
-                benefit. 65F sits comfortably above the ~54F minimum
-                for citrus root elongation (and the 48-62F range where
-                unheated citrus roots were shown to make the whole plant
-                wilt) cited in UC ANR's "Soil Temperature and Citrus" --
-                enough margin that probe placement and the pad's own
-                cooldown lag won't let the root zone actually dip into
-                the danger range.
+                700 = 70.0F (~21.1C). Raised from 65F on 2026-12-09.
+                With the 3F hysteresis below, heating starts around 67F
+                and stops around 73F, so the root zone stays well above
+                the 48-62F range where cold roots made citrus wilt in
+                UC ANR's "Soil Temperature and Citrus" (North & Wallace,
+                1955) even with moist soil -- that wilting happened with
+                warm air over cold roots, which is exactly a pot under
+                grow lights in a 70-80F garage. Still below citrus's
+                ~79F root-growth optimum on purpose: warmer, wet roots
+                raise oxygen demand and root-rot risk, dry the pot
+                faster, and a high setpoint on a cold night could leave
+                the pad unable to warm the soil fast enough for the
+                stuck-heater check (WC_POT_HEAT_STUCK_TIMEOUT_S). See
+                the main README Learnings.
 
         config WC_POT_HEAT_HYSTERESIS_TENTHS_F
             int "Hysteresis half-band, tenths of a degree F"
-            default 50
+            default 30
             help
-                50 = +/-5.0F around the setpoint (a 10F-wide deadband
-                total). Deliberately generous: this is a large,
-                insulated thermal mass with real lag between the pad
-                and the probe (see the main README Learnings this
-                component was designed against), so a narrow deadband
-                on a slow system just means the temperature keeps
-                drifting well past the threshold before the sensor
-                catches up -- a wide band absorbs that overshoot
-                instead of fighting it.
+                30 = +/-3.0F around the setpoint (a 6F-wide deadband
+                total). Narrowed from +/-5F on 2026-12-09 so the bottom
+                of the band (67F) stays clear of the cold-root wilting
+                range. This is a large, insulated thermal mass with
+                real lag between the pad and the probe, so expect some
+                overshoot past either edge of the band; the predictive
+                lead (WC_POT_HEAT_PREDICTIVE_LEAD_S) and the min on/off
+                dwell times are what keep that in check. Widen this
+                again if the real data shows the relay cycling too
+                often.
 
         config WC_POT_HEAT_SAFETY_MAX_TENTHS_F
             int "Hard safety ceiling, tenths of a degree F"
