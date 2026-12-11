@@ -122,11 +122,13 @@ menu "Watering Can Pot Module Configuration"
 
         config WC_POT_HEAT_SETPOINT_TENTHS_F
             int "Target soil (root-zone) temperature, tenths of a degree F"
-            default 700
+            default 720
             help
-                700 = 70.0F (~21.1C). Raised from 65F on 2026-12-09.
-                With the 3F hysteresis below, heating starts around 67F
-                and stops around 73F, so the root zone stays well above
+                720 = 72.0F (~22.2C). Raised from 65F to 70F on
+                2026-12-09 and to 72F on 2026-12-11. With the 3F
+                hysteresis below, heating starts around 69F and stops
+                around 75F, which also clears the ~72F below which
+                citrus root growth is limited (Castle & Bevington), so the root zone stays well above
                 the 48-62F range where cold roots made citrus wilt in
                 UC ANR's "Soil Temperature and Citrus" (North & Wallace,
                 1955) even with moist soil -- that wilting happened with
