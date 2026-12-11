@@ -212,9 +212,9 @@ menu "Watering Can Pot Module Configuration"
 
         config WC_POT_HEAT_STUCK_TIMEOUT_S
             int "Stuck-heater detection timeout, seconds"
-            default 7200
+            default 10800
             help
-                7200 = 2 hours. If the heater has been commanded ON this
+                10800 = 3 hours. If the heater has been commanded ON this
                 long without the soil warming by at least
                 WC_POT_HEAT_STUCK_MIN_TREND_TENTHS_F, the controller
                 assumes the relay isn't actually responding (wiring,
@@ -224,9 +224,15 @@ menu "Watering Can Pot Module Configuration"
 
         config WC_POT_HEAT_STUCK_MIN_TREND_TENTHS_F
             int "Minimum expected warming over the stuck-heater window, tenths of a degree F"
-            default 10
+            default 5
             help
-                10 = 1.0F. See WC_POT_HEAT_STUCK_TIMEOUT_S.
+                5 = 0.5F. See WC_POT_HEAT_STUCK_TIMEOUT_S. Was 2h/1.0F
+                until 2026-12-11, when pot-2's first real heating cycle
+                tripped it falsely: in a cold garage the soil kept cooling
+                for ~45 min after the pad came on and had only gained
+                ~0.9F at the 2h mark, then rose another 1.1F after the
+                latch from stored heat. A relay that never switches still
+                shows no rise (or continued cooling) after 3h.
 
         config WC_POT_HEAT_OVERRIDE_DEFAULT_S
             int "Manual ON override default duration, seconds"
