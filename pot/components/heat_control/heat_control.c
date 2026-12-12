@@ -47,7 +47,12 @@ static heat_control_mode_t s_mode = HEAT_CONTROL_MODE_IDLE;
 static heat_control_fault_t s_fault_reason = HEAT_CONTROL_FAULT_NONE;
 static int64_t s_state_since_us;
 static int64_t s_heating_started_us = -1;
-static float s_heating_started_filtered_c;
+// Lowest filtered reading since the heater was commanded ON. The stuck
+// check measures warming from this low point, not from the reading at
+// turn-on: in a cold garage the soil keeps cooling for 45+ minutes after
+// the pad starts (pad-to-probe lag), and that lag shouldn't count against
+// the pad. A relay that never switches never climbs off its low point.
+static float s_heating_min_filtered_c;
 static float s_last_raw_c;
 
 static bool s_override_active = false;
@@ -231,12 +236,15 @@ void heat_control_update(float soil_temp_c, bool sensor_ok)
     // physical effect -- see the README's entire WC_RELAY_ACTIVE_LOW
     // story for why that assumption bit this project once already. ---
     if (s_heater_on && s_heating_started_us >= 0) {
+        if (s_filtered_c < s_heating_min_filtered_c) {
+            s_heating_min_filtered_c = s_filtered_c;
+        }
         float elapsed_s = (now_us - s_heating_started_us) / 1000000.0f;
         if (elapsed_s >= s_stuck_timeout_s) {
-            float warmed_c = s_filtered_c - s_heating_started_filtered_c;
+            float warmed_c = s_filtered_c - s_heating_min_filtered_c;
             if (warmed_c < s_stuck_min_trend_c) {
                 ESP_LOGE(TAG, "SAFETY: heater has been ON for %.0fs but soil only warmed %.2fC "
-                         "(need >=%.2fC) -- relay may not be responding; latching off",
+                         "off its low point (need >=%.2fC) -- relay may not be responding; latching off",
                          elapsed_s, warmed_c, s_stuck_min_trend_c);
                 s_mode = HEAT_CONTROL_MODE_SAFETY_FAULT;
                 s_fault_reason = HEAT_CONTROL_FAULT_STUCK_HEATER;
@@ -277,7 +285,7 @@ void heat_control_update(float soil_temp_c, bool sensor_ok)
         s_mode = want_on ? HEAT_CONTROL_MODE_HEATING : HEAT_CONTROL_MODE_IDLE;
         if (want_on) {
             s_heating_started_us = now_us;
-            s_heating_started_filtered_c = s_filtered_c;
+            s_heating_min_filtered_c = s_filtered_c;
         } else {
             s_heating_started_us = -1;
         }
